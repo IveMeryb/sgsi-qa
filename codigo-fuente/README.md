@@ -47,6 +47,15 @@ npm run mock:all          # humo + regresión + E2E (86 pruebas)
 
 **Resultado esperado de `mock:all`:** `86 passed`. Ejecución sobre el prototipo; no es evidencia del SGSI real.
 
+### 3.2 Pruebas unitarias (no necesitan el prototipo)
+
+```bash
+npm run test:unit            # 43 pruebas con node:test y tsx
+npm run test:unit:coverage   # con informe de cobertura
+```
+
+Cubren la lógica pura del framework: TOTP (incluida la espera de la ventana segura), generación de datos, datos límite, roles de incidentes, datos de la SoA, catálogo de defectos y catálogo de módulos E2E. Resultado esperado: `43 pass` y cobertura de líneas de 99,34 % sobre esos ocho módulos de lógica (no es cobertura de todo el framework ni del SGSI).
+
 ## 4. Ejecutar las pruebas de API (Postman + Newman)
 
 ```bash
