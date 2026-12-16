@@ -1,0 +1,403 @@
+{
+  "info": {
+    "name": "SGSI – Validación de API REST (ejecución sobre maqueta)",
+    "description": "Colección de pruebas de API para US-009 / RF-009. Se ejecuta contra la MAQUETA local (datos y formatos de respuesta ficticios). Los nombres de ruta provienen del front real; los contratos de respuesta del SGSI real no están verificados.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Login con credenciales válidas",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/apiesgsi/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "apiesgsi",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{email}}\", \"password\": \"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Devuelve token intermedio (pre)', () => pm.expect(j.pre).to.be.a('string').and.not.empty);",
+              "pm.collectionVariables.set('pre1', j.pre);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Login con contraseña incorrecta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/apiesgsi/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "apiesgsi",
+            "auth",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{email}}\", \"password\": \"incorrecta\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 401', () => pm.response.to.have.status(401));",
+              "pm.test('Mensaje de credenciales inválidas', () => pm.expect(pm.response.json().message).to.eql('Credenciales inválidas'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Segundo factor con código TOTP válido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/apiesgsi/auth/2fa",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "apiesgsi",
+            "auth",
+            "2fa"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"pre\": \"{{pre1}}\", \"code\": \"{{otp}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Lista las empresas disponibles', () => pm.expect(j.companies).to.be.an('array').that.includes(pm.collectionVariables.get('company')));",
+              "pm.collectionVariables.set('pre2', j.pre);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Segundo factor con código inválido (000000)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/apiesgsi/auth/2fa",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "apiesgsi",
+            "auth",
+            "2fa"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"pre\": \"{{pre1}}\", \"code\": \"000000\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 401', () => pm.response.to.have.status(401));",
+              "pm.test('Mensaje de código inválido', () => pm.expect(pm.response.json().message).to.include('inválido'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Selección de empresa y emisión de sesión",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/apiesgsi/auth/session",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "apiesgsi",
+            "auth",
+            "session"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"pre\": \"{{pre2}}\", \"company\": \"{{company}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Devuelve token de sesión', () => pm.expect(j.token).to.be.a('string').and.not.empty);",
+              "pm.collectionVariables.set('token', j.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Ruta protegida sin token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/apiesgsi/person/getListByCustomerId",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "apiesgsi",
+            "person",
+            "getListByCustomerId"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 401', () => pm.response.to.have.status(401));",
+              "pm.test('Mensaje de ruta protegida', () => pm.expect(pm.response.json().message).to.include('Ruta protegida'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Listado de personas con token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/apiesgsi/person/getListByCustomerId",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "apiesgsi",
+            "person",
+            "getListByCustomerId"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Devuelve un arreglo no vacío', () => pm.expect(j).to.be.an('array').that.is.not.empty);",
+              "pm.test('Cada persona tiene rut, nombre y correo', () => j.forEach(p => pm.expect(p).to.include.all.keys('rut','nombre','correo')));",
+              "pm.test('Responde en menos de 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Listado de procesos del flujo documental",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/apiesgsi/document-flow/process",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "apiesgsi",
+            "document-flow",
+            "process"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('Devuelve un arreglo con entidad y estado', () => { pm.expect(j).to.be.an('array').that.is.not.empty; j.forEach(p => pm.expect(p).to.include.all.keys('entity','estado')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Resumen ejecutivo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/apiesgsi/executive-summary/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "apiesgsi",
+            "executive-summary"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('Incluye versión y estado', () => pm.expect(pm.response.json()).to.include.all.keys('version','estado'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Token manipulado es rechazado",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}x"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/apiesgsi/executive-summary/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "apiesgsi",
+            "executive-summary"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4173"
+    },
+    {
+      "key": "company",
+      "value": "MERY CORP II"
+    },
+    {
+      "key": "email",
+      "value": "qa.admin@mock.local"
+    },
+    {
+      "key": "password",
+      "value": "Mock-Pass-123!"
+    },
+    {
+      "key": "otp",
+      "value": ""
+    }
+  ]
+}
