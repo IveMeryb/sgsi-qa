@@ -1,0 +1,41 @@
+# ============================================================
+# SGSI QA Automation — .gitignore
+# ============================================================
+
+# ---- Dependencias ----
+node_modules/
+dist/
+
+# ---- CREDENCIALES — NUNCA COMMITEAR -------------------------
+# Aplica al directorio actual y cualquier subdirectorio
+.env
+.env.*
+!.env.example
+
+# Sesiones de Playwright (contienen cookies de autenticación)
+auth/
+auth/*.json
+playwright/.auth/
+**/.auth/
+
+# ---- Reportes y artifacts de Playwright ----
+playwright-report/
+test-results/
+blob-report/
+*.png
+*.zip
+*.webm
+
+# ---- TypeScript build ----
+dist/
+*.tsbuildinfo
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Resultados locales de la maqueta
+playwright-report-mock/
+test-results-mock/
+newman-report-mock/
