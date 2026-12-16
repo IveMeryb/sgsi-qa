@@ -54,7 +54,7 @@ npm run test:unit            # 43 pruebas con node:test y tsx
 npm run test:unit:coverage   # con informe de cobertura
 ```
 
-Cubren la lógica pura del framework: TOTP (incluida la espera de la ventana segura), generación de datos, datos límite, roles de incidentes, datos de la SoA, catálogo de defectos y catálogo de módulos E2E. Resultado esperado: `43 pass` y cobertura de líneas de 99,34 % sobre esos ocho módulos de lógica (no es cobertura de todo el framework ni del SGSI).
+Cubren la lógica pura de los helpers del framework en cinco archivos: `totp.test.ts` (9), `testData.test.ts` (4), `incidentTestData.test.ts` (12: datos de incidentes, valores límite y roles), `soaTestData.test.ts` (10) y `defectMatrix.test.ts` (8). Resultado esperado: `43 pass` y una cobertura total de líneas de 99,24 % en los 12 archivos que reporta Node (7 helpers y 5 archivos de prueba). No es cobertura del SGSI ni de toda la suite.
 
 ## 4. Ejecutar las pruebas de API (Postman + Newman)
 
