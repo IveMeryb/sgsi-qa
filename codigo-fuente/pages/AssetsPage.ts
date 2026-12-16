@@ -1,0 +1,84 @@
+import { type Page, type Locator } from '@playwright/test';
+import { BasePage } from './BasePage';
+
+/**
+ * AssetsPage — Inventario de Activos
+ *
+ * Ruta: /esgsi/asset-inventory/
+ *
+ * Columnas de tabla: Código | Nombre | Tipo | Propietario | Grupo | C | I | A | Criticidad | Acciones
+ * Tabs: "Activos (n)" | "Eliminados (n)"
+ */
+export class AssetsPage extends BasePage {
+  readonly url = '/esgsi/asset-inventory/';
+
+  // ── Acciones principales ──────────────────────────────────────────────
+  readonly addAssetBtn: Locator;
+  readonly importExcelBtn: Locator;
+  readonly exportExcelBtn: Locator;
+  readonly configFlowBtn: Locator;
+  readonly toggleGroupViewBtn: Locator;
+
+  // ── Tabs ─────────────────────────────────────────────────────────────
+  readonly activeTab: Locator;
+  readonly deletedTab: Locator;
+
+  // ── Búsqueda y filtros ────────────────────────────────────────────────
+  readonly searchInput: Locator;
+
+  // ── Tabla ─────────────────────────────────────────────────────────────
+  readonly tableRows: Locator;
+  readonly sortByCode: Locator;
+
+  constructor(page: Page) {
+    super(page);
+
+    this.addAssetBtn = page.locator('button', { hasText: 'Agregar activo' });
+    this.importExcelBtn = page.locator('button', { hasText: 'Importar Excel' });
+    this.exportExcelBtn = page.locator('button', { hasText: 'Exportar Excel' });
+    this.configFlowBtn = page.locator('button', { hasText: 'Configurar flujo' });
+    this.toggleGroupViewBtn = page.locator('button', { hasText: 'Cambiar vista agrupada' });
+
+    this.activeTab = page.getByRole('tab', { name: /^Vigentes \(\d+\)$/i });
+    this.deletedTab = page.getByRole('tab', { name: /^No Vigentes \(\d+\)$/i });
+
+    this.searchInput = page.locator('input[placeholder="Buscar por nombre"]');
+
+    this.tableRows = page.locator('table tbody tr, [role="row"]:not([role="columnheader"])');
+    this.sortByCode = page.locator('button', { hasText: 'Código' });
+  }
+
+  async goto(): Promise<void> {
+    await this.page.goto(this.url);
+    await this.waitForLoad();
+  }
+
+  /** Abre el formulario de creación de activo */
+  async openAddAssetForm(): Promise<void> {
+    await this.addAssetBtn.click();
+    await this.page.waitForSelector('[role="dialog"]', { timeout: 8_000 });
+  }
+
+  /** Busca un activo por nombre */
+  async searchAsset(name: string): Promise<void> {
+    await this.searchInput.fill(name);
+    await this.page.waitForTimeout(600);
+  }
+
+  /** Retorna el número de filas visibles en la tabla */
+  async getRowCount(): Promise<number> {
+    return this.tableRows.count();
+  }
+
+  /** Hace click en el menú de acciones de una fila por nombre de activo */
+  async openRowActions(assetName: string): Promise<void> {
+    const row = this.tableRows.filter({ hasText: assetName });
+    await row.locator('button', { hasText: 'Abrir menú' }).click();
+  }
+
+  /** Cambia a la pestaña de eliminados */
+  async switchToDeleted(): Promise<void> {
+    await this.deletedTab.click();
+    await this.waitForLoad();
+  }
+}
