@@ -1,0 +1,20 @@
+{
+  "name": "sgsi-qa-prototipo",
+  "version": "1.0.0",
+  "description": "Suite de pruebas automatizadas (Playwright + TypeScript) y prototipo local del SGSI Corvus ESGSI",
+  "private": true,
+  "scripts": {
+    "mock:smoke": "node mock-sgsi/run-mock-smoke.js",
+    "mock:api": "node run-mock-api.js",
+    "mock:report": "playwright show-report playwright-report-mock",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.44.0",
+    "@types/node": "^25.9.1",
+    "dotenv": "^16.4.5",
+    "newman": "^6.2.3",
+    "otplib": "^13.4.0",
+    "typescript": "^5.4.5"
+  }
+}
