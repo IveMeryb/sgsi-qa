@@ -64,13 +64,29 @@ npm run typecheck
 | `postman/` | Colección de pruebas de API |
 | `global-setup.ts` | Login de 4 pasos con TOTP una vez por corrida; guarda la sesión por rol |
 
-## 7. Alcance y límites
+## 7. Organización de la suite: humo, regresión y E2E
+
+La suite completa se organiza en capas, de la más rápida a la más extensa. Cada capa se identifica con una etiqueta y se ejecuta por separado.
+
+| Capa | Etiqueta | Pregunta que responde | Qué verifica | Cuándo se ejecuta |
+|---|---|---|---|---|
+| Humo | `@smoke` | ¿El sistema está en pie y se puede usar? | Acceso con segundo factor, carga sin errores de las pantallas principales y sus elementos básicos | Primero, tras cada cambio o despliegue |
+| Regresión | `@regression` | ¿Lo que ya funcionaba sigue funcionando? | Operaciones por módulo, casos borde, defectos ya corregidos y flujos de aprobación | Con el humo aprobado, antes de liberar una versión |
+| E2E | `@e2e` | ¿El proceso completo de negocio funciona? | Flujos de varios pasos y varios roles (incidentes, flujo documental, cadena de riesgos) | Al final, sobre la versión candidata |
+
+**Orden y criterio de avance:** primero el humo; si falla, se detiene la corrida porque el resto fallaría por la misma causa. Con el humo aprobado se ejecuta la regresión y se clasifica cada fallo (defecto del producto, prueba frágil, datos o cambio de requerimiento). Por último se ejecutan las pruebas E2E.
+
+**Qué incluye este repositorio:** solo la capa de **humo** (`tests/smoke/`), que se puede ejecutar completa sobre el prototipo local. Las capas de regresión y E2E corren contra el ambiente de la empresa y no se publican por confidencialidad.
+
+Comandos de la suite completa (en el proyecto de la empresa): `npm run test:smoke`, `npm run test:regression`, `npm run test:e2e` y `npm run report`. En este repositorio público el comando equivalente para el humo es `npm run mock:smoke`.
+
+## 8. Alcance y límites
 
 - El prototipo cubre lo necesario para las pruebas de humo: login de 4 pasos con 2FA, panel, gobierno, wizard y contexto/alcance. Las pruebas de regresión y E2E del trabajo completo corren contra el ambiente real de la empresa y **no se publican**.
 - Las pruebas pasan porque el prototipo se construyó para cumplir los mismos selectores: demuestran que el framework funciona (TOTP, fixtures, POM, esperas, reportes), no que el SGSI real esté libre de defectos.
 - El token del prototipo dura 8 horas (el real, unos 120 segundos).
 
-## 8. Problemas frecuentes
+## 9. Problemas frecuentes
 
 | Síntoma | Causa probable | Solución |
 |---|---|---|
