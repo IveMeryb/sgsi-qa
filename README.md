@@ -35,3 +35,7 @@ Resultado esperado al final de la terminal: `47 passed`. Para regresión y E2E s
 - Manual de usuario: `documentacion/Manual_de_Usuario_EA3.docx`
 - Informe ejecutivo: `documentacion/Informe_Ejecutivo_EA3.docx`
 - Video de la defensa: ver `presentacion/README.md`
+
+## Estrategia de automatización
+
+Qué se busca, por qué se automatiza, el orden de las capas, el rol del prototipo y la integración continua están explicados en [`documentacion/Estrategia_de_Automatizacion.md`](documentacion/Estrategia_de_Automatizacion.md). La ejecución automática en cada cambio está definida en `.github/workflows/pruebas.yml`.

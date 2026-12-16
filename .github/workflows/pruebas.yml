@@ -1,0 +1,55 @@
+name: Pruebas automatizadas (prototipo)
+
+# Se ejecuta en cada push y pull request a main, y de forma manual.
+# Corre sobre el PROTOTIPO con credenciales ficticias definidas en el repositorio.
+# Usa el Google Chrome preinstalado en el runner ubuntu-latest (canal 'chrome').
+# No usa secretos ni variables de entorno del SGSI real.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  humo:
+    name: 1. Humo (@smoke) y tipos
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: codigo-fuente } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: codigo-fuente/package-lock.json }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run mock:smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reporte-humo, path: codigo-fuente/playwright-report-mock, if-no-files-found: ignore }
+
+  regresion-e2e:
+    name: 2. Regresión y E2E (@regression, @e2e)
+    needs: humo
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: codigo-fuente } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: codigo-fuente/package-lock.json }
+      - run: npm ci
+      - run: npm run mock:regression
+      - run: npm run mock:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reporte-regresion-e2e, path: codigo-fuente/playwright-report-mock, if-no-files-found: ignore }
+
+  api:
+    name: 3. API (Postman/Newman)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: codigo-fuente } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm, cache-dependency-path: codigo-fuente/package-lock.json }
+      - run: npm ci
+      - run: npm run mock:api
