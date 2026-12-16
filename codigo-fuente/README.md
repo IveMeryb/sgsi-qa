@@ -6,7 +6,7 @@ Esta carpeta contiene todo lo necesario para ejecutar las pruebas de humo y las 
 
 | Requisito | Cómo comprobarlo |
 |---|---|
-| Node.js 20 o superior (incluye npm) | `node --version` |
+| Node.js 22 o superior (incluye npm) | `node --version` |
 | Google Chrome instalado | Abrir Chrome una vez |
 | Conexión a internet | Solo para `npm install` |
 
@@ -46,6 +46,14 @@ npm run mock:all          # humo + regresión + E2E (86 pruebas)
 ```
 
 **Resultado esperado de `mock:all`:** `86 passed`. Ejecución sobre el prototipo; no es evidencia del SGSI real.
+
+### 3.1.1 Usar el prototipo a mano (demostración o sesión con usuario)
+
+```bash
+npm run mock:demo
+```
+
+Levanta el prototipo en `http://localhost:4173/esgsi/` y muestra en la terminal las credenciales ficticias y el código 2FA vigente, que cambia cada 30 segundos.
 
 ### 3.2 Pruebas unitarias (no necesitan el prototipo)
 
