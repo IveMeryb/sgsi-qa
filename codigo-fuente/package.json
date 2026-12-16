@@ -4,7 +4,10 @@
   "description": "Suite de pruebas automatizadas (Playwright + TypeScript) y prototipo local del SGSI Corvus ESGSI",
   "private": true,
   "scripts": {
-    "mock:smoke": "node mock-sgsi/run-mock-smoke.js",
+    "mock:smoke": "node mock-sgsi/run-mock-smoke.js --tag=smoke",
+    "mock:regression": "node mock-sgsi/run-mock-smoke.js --tag=regression",
+    "mock:e2e": "node mock-sgsi/run-mock-smoke.js --tag=e2e",
+    "mock:all": "node mock-sgsi/run-mock-smoke.js --tag=all",
     "mock:api": "node run-mock-api.js",
     "mock:report": "playwright show-report playwright-report-mock",
     "typecheck": "tsc --noEmit"

@@ -53,7 +53,12 @@ function waitUp(n = 40) {
 }
 
 waitUp().then(() => {
-  const args = ['playwright', 'test', '--config=playwright.mock.config.ts', '--grep', '@smoke', ...process.argv.slice(2)];
+  // Capa a ejecutar: --tag=smoke | regression | e2e | all (por defecto smoke)
+  const TAGS = { smoke: '@smoke', regression: '@regression', e2e: '@e2e', all: '@smoke|@regression|@e2e' };
+  const tagArg = (process.argv.find((a) => a.startsWith('--tag=')) || '--tag=smoke').split('=')[1];
+  const tag = TAGS[tagArg] || process.env.MOCK_TAG || '@smoke';
+  const extra = process.argv.slice(2).filter((a) => !a.startsWith('--tag='));
+  const args = ['playwright', 'test', '--config=playwright.mock.config.ts', '--grep', tag, ...extra];
   const pw = spawn(process.platform === 'win32' ? 'npx.cmd' : 'npx', args, { env, stdio: 'inherit', shell: process.platform === 'win32' });
   pw.on('exit', (code) => { stop(); process.exit(code ?? 1); });
 }).catch((e) => { console.error(e.message); stop(); process.exit(1); });

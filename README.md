@@ -28,7 +28,7 @@ npm install
 npm run mock:smoke
 ```
 
-Resultado esperado al final de la terminal: `47 passed`. El procedimiento completo, con pruebas de API y solución de problemas, está en [`codigo-fuente/README.md`](codigo-fuente/README.md).
+Resultado esperado al final de la terminal: `47 passed`. Para regresión y E2E sobre el prototipo: `npm run mock:all` (`86 passed`). El procedimiento completo, con pruebas de API y solución de problemas, está en [`codigo-fuente/README.md`](codigo-fuente/README.md).
 
 ## Documentación
 

@@ -192,7 +192,10 @@ const personsRows = [
   ['11.111.111-1', 'Persona Ficticia Uno', 'uno@mock.local'],
   ['22.222.222-2', 'Persona Ficticia Dos', 'dos@mock.local'],
 ];
+const modules = require('./modules');
 function routeHtml(path) {
+  const extra = modules(path, { page });
+  if (extra) return extra;
   switch (path) {
     case '/esgsi/dashboard/': {
       const mx = ['#bbf7d0', '#fde68a', '#fecaca'];
