@@ -58,7 +58,10 @@ waitUp().then(() => {
   const tagArg = (process.argv.find((a) => a.startsWith('--tag=')) || '--tag=smoke').split('=')[1];
   const tag = TAGS[tagArg] || process.env.MOCK_TAG || '@smoke';
   const extra = process.argv.slice(2).filter((a) => !a.startsWith('--tag='));
-  const args = ['playwright', 'test', '--config=playwright.mock.config.ts', '--grep', tag, ...extra];
-  const pw = spawn(process.platform === 'win32' ? 'npx.cmd' : 'npx', args, { env, stdio: 'inherit', shell: process.platform === 'win32' });
+  const isWin = process.platform === 'win32';
+  // En Windows el comando pasa por cmd.exe, donde el carácter | actúa como pipe: se entrecomilla el patrón
+  const grep = isWin ? `"${tag}"` : tag;
+  const args = ['playwright', 'test', '--config=playwright.mock.config.ts', '--grep', grep, ...extra];
+  const pw = spawn(isWin ? 'npx.cmd' : 'npx', args, { env, stdio: 'inherit', shell: isWin });
   pw.on('exit', (code) => { stop(); process.exit(code ?? 1); });
 }).catch((e) => { console.error(e.message); stop(); process.exit(1); });
