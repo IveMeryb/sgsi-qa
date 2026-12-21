@@ -103,5 +103,6 @@ npm run typecheck
 |---|---|---|
 | `MODULE_NOT_FOUND` | Terminal fuera de `codigo-fuente/` | `cd codigo-fuente` y repetir |
 | No encuentra Chrome | Chrome no instalado | Instalar Google Chrome; alternativa: definir `MOCK_BROWSER_CHANNEL` vacío y ejecutar `npx playwright install chromium` |
-| Puerto 4173 ocupado | Otra instancia abierta | Cerrarla o definir otro puerto con `MOCK_PORT` |
+| Puerto 4173 ocupado (`EADDRINUSE`) | Hay otra instancia del prototipo abierta, por ejemplo `npm run mock:demo` mientras se ejecuta `npm run mock:all` | Detener la otra instancia con `Ctrl + C` y repetir. En Windows, si quedó un proceso abierto: `netstat -ano \| findstr :4173` para ver su PID y `taskkill /PID <PID> /F` para cerrarlo. También se puede usar otro puerto con `MOCK_PORT` |
+| Fallos al instalar o ejecutar pruebas unitarias | Versión de Node inferior a 22 | Comprobar con `node --version` e instalar Node 22 o superior |
 | Falla el segundo factor | El código está en el borde de su ventana de 30 s | El framework espera una ventana segura; repetir si persiste |

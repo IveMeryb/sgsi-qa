@@ -20,7 +20,7 @@ El SGSI real pertenece a Polite SpA y **no forma parte de este repositorio**: no
 
 ## Instalación y ejecución rápida
 
-Requisitos: **Node.js 20 o superior**, **npm** y **Google Chrome** instalado. Se prueba en Windows, macOS o Linux.
+Requisitos: **Node.js 22 o superior**, **npm** y **Google Chrome** instalado. Se prueba en Windows, macOS o Linux.
 
 ```bash
 cd codigo-fuente
