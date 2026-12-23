@@ -39,3 +39,4 @@ desktop.ini
 playwright-report-mock/
 test-results-mock/
 newman-report-mock/
+auth-mock/

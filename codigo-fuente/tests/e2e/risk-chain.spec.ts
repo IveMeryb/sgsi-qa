@@ -13,6 +13,7 @@
  *   /esgsi/dashboard/
  */
 import { test, expect } from '../../fixtures/auth.fixture';
+import { expectNoServerError, expectTableHasRows } from '../../helpers/pageHealth';
 
 test.describe('Cadena completa SGSI @e2e @risk-chain', () => {
 
@@ -35,11 +36,14 @@ test.describe('Cadena completa SGSI @e2e @risk-chain', () => {
   test('3. Matriz de Riesgos es accesible y no genera errores', async ({ risksPage }) => {
     await risksPage.gotoMatrix();
     expect(risksPage.page.url()).toContain('/esgsi/risk-management/risk-matrix/');
+    await expectNoServerError(risksPage.page);
+    await expectTableHasRows(risksPage.page);
   });
 
   test('4. Riesgos organizacionales es accesible', async ({ risksPage }) => {
     await risksPage.gotoOrganizational();
     expect(risksPage.page.url()).toContain('/esgsi/risk-management/organizational-risks/');
+    await expectNoServerError(risksPage.page);
   });
 
   test('5. KPIs del SGSI carga con datos existentes', async ({ kpisPage }) => {
@@ -73,17 +77,21 @@ test.describe('Cadena completa SGSI @e2e @risk-chain', () => {
       await page.waitForLoadState('networkidle');
       const currentUrl = page.url();
       expect(currentUrl).toContain(route.replace(/^\//, ''));
+      await expectNoServerError(page);
     }
   });
 
   test('9. Plan de tratamiento de riesgos es accesible', async ({ risksPage }) => {
     await risksPage.gotoTreatment();
     expect(risksPage.page.url()).toContain('/esgsi/risk-treatment/');
+    await expectNoServerError(risksPage.page);
   });
 
   test('10. SoA - Declaración de Aplicabilidad es accesible', async ({ page }) => {
     await page.goto('/esgsi/soa-controls/applicability-statement/');
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('/esgsi/soa-controls/applicability-statement/');
+    await expectNoServerError(page);
+    await expect(page.locator('table tbody')).toContainText(/A\.\d+\.\d+/);
   });
 });

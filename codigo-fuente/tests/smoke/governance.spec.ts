@@ -13,6 +13,7 @@
  *   /esgsi/stake-holder/                — Partes interesadas
  */
 import { test, expect } from '../../fixtures/auth.fixture';
+import { expectNoServerError, expectTableHasRows } from '../../helpers/pageHealth';
 
 const GOVERNANCE_ROUTES = [
   { label: 'Organización',                url: '/esgsi/governance/company/' },
@@ -39,6 +40,7 @@ test.describe('Gobierno del SGSI @smoke @governance', () => {
 
       // El sidebar debe estar presente — indica que la app cargó correctamente
       await expect(page.locator('button').filter({ hasText: 'Wizard' })).toBeVisible({ timeout: 8_000 });
+      await expectNoServerError(page);
     });
   }
 
@@ -49,6 +51,8 @@ test.describe('Gobierno del SGSI @smoke @governance', () => {
     const headers = await page.locator('th').allTextContents();
     expect(headers.some(h => h.includes('RUT'))).toBe(true);
     expect(headers.some(h => h.includes('Nombre'))).toBe(true);
+    // La tabla debe listar personas, no solo mostrar sus encabezados
+    await expectTableHasRows(page);
   });
 
   test('Personas tiene buscador por nombre/RUT/correo', async ({ page }) => {

@@ -62,6 +62,10 @@ npm run mock:api          # 10 solicitudes, 21 aserciones
 
 Resultados verificados desde un clon limpio del repositorio (ejecución local sobre el prototipo): `86 passed` y `10 requests, 21 assertions, 0 failed`.
 
+### Efectividad de la suite
+
+Que las pruebas pasen no demuestra por sí solo que detecten fallos. Por eso el prototipo puede reproducir 12 defectos conocidos, uno por vez (`npm run mock:defects`). Una revisión externa del 22-12-2026 encontró que la suite detectaba solo 2 de los 12, porque varias aserciones eran siempre verdaderas o revisaban solo la URL. Tras reforzarlas (verificar filas filtradas, formulario visible, estado "Publicado", orden de la tabla, ausencia de pantallas de error) la suite detecta los 12, con la referencia sin defectos en `86 passed`. La lista surgió de esa revisión, de modo que no es una medida independiente, y parte de la suite sigue comprobando solo que cada pantalla cargue. Detalle en `codigo-fuente/README.md`, sección 4.1.
+
 ## 8. Producto final
 
 Un repositorio público con: la suite organizada por capas, el prototipo para ejecutarla, la colección de API, los diagramas de arquitectura, la documentación técnica y la ejecución automática en cada cambio.

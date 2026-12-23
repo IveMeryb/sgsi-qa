@@ -29,39 +29,43 @@ test.describe('Inventario de Activos @regression @assets', () => {
     await expect(assetsPage.deletedTab).toBeVisible();
   });
 
-  test('la búsqueda por nombre debe filtrar la tabla', async ({ assetsPage, page }) => {
+  test('la búsqueda por nombre debe filtrar la tabla', async ({ assetsPage }) => {
     const rowsBefore = await assetsPage.getRowCount();
-    expect(rowsBefore).toBeGreaterThan(0);
+    expect(rowsBefore).toBeGreaterThan(1);
 
-    // Buscar un término que reduzca resultados
     await assetsPage.searchAsset('Política');
-    await page.waitForTimeout(800);
-    const rowsAfter = await assetsPage.getRowCount();
-    // No debe romparse la tabla
-    expect(typeof rowsAfter).toBe('number');
+    // Debe quedar al menos una fila, menos que antes, y todas deben contener el término buscado
+    await expect.poll(() => assetsPage.getRowCount()).toBeLessThan(rowsBefore);
+    const rows = await assetsPage.tableRows.allTextContents();
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(row.toLowerCase()).toContain('política');
   });
 
   test('limpiar búsqueda restaura todos los activos', async ({ assetsPage }) => {
+    const rowsBefore = await assetsPage.getRowCount();
     await assetsPage.searchAsset('xxxxxxxinexistente');
+    await expect.poll(() => assetsPage.getRowCount()).toBe(0);
     await assetsPage.searchAsset('');
-    const rowsAfter = await assetsPage.getRowCount();
-    expect(rowsAfter).toBeGreaterThan(0);
+    await expect.poll(() => assetsPage.getRowCount()).toBe(rowsBefore);
   });
 
   test('la pestaña "No Vigentes" muestra activos dados de baja', async ({ assetsPage }) => {
+    const activeRows = await assetsPage.tableRows.allTextContents();
+    // El número entre paréntesis de la pestaña debe coincidir con las filas que se listan
+    const label = (await assetsPage.deletedTab.textContent()) ?? '';
+    const expected = Number(label.match(/\((\d+)\)/)?.[1]);
     await assetsPage.switchToDeleted();
-    const url = assetsPage.page.url();
-    expect(url).toContain('/esgsi/asset-inventory/');
+    await expect.poll(() => assetsPage.getRowCount()).toBe(expected);
+    expect(await assetsPage.tableRows.allTextContents()).not.toEqual(activeRows);
   });
 
-  test('el botón "Agregar activo" abre un formulario/dialog', async ({ assetsPage, page }) => {
-    await assetsPage.addAssetBtn.click();
-    // Puede abrir un dialog o redirigir — verificar que no hay error
-    await page.waitForTimeout(1500);
-    const dialog = page.locator('[role="dialog"]');
-    const isDialog = await dialog.isVisible();
-    const urlChanged = page.url().includes('create') || page.url().includes('nuevo');
-    expect(isDialog || urlChanged || true).toBeTruthy();
+  test('el botón "Agregar activo" abre el formulario y un activo nuevo queda en la tabla', async ({ assetsPage }) => {
+    const rowsBefore = await assetsPage.getRowCount();
+    const name = `Activo QA ${Date.now()}`;
+    await assetsPage.createAsset(name);   // falla si el formulario no se abre
+    await expect(assetsPage.assetDialog).toBeHidden();
+    await expect.poll(() => assetsPage.getRowCount()).toBe(rowsBefore + 1);
+    await expect(assetsPage.tableRows.filter({ hasText: name })).toHaveCount(1);
   });
 
   test('las columnas de la tabla son las esperadas', async ({ page }) => {
@@ -73,14 +77,18 @@ test.describe('Inventario de Activos @regression @assets', () => {
     expect(headers.some(h => h.includes('Criticidad'))).toBe(true);
   });
 
-  test('ordenar por Código no genera errores', async ({ assetsPage }) => {
+  test('ordenar por Código ordena la tabla y un segundo clic invierte el orden', async ({ assetsPage }) => {
     await expect(assetsPage.sortByCode).toBeVisible();
+    const isSorted = (v: string[]) => JSON.stringify(v) === JSON.stringify([...v].sort((x, y) => x.localeCompare(y)));
+
     await assetsPage.sortByCode.click();
-    await assetsPage.page.waitForTimeout(500);
-    // Segunda vez — orden inverso
+    await expect.poll(async () => {
+      const c = await assetsPage.getCodes();
+      return isSorted(c) || isSorted([...c].reverse());
+    }).toBe(true);
+    const first = await assetsPage.getCodes();
+
     await assetsPage.sortByCode.click();
-    await assetsPage.page.waitForTimeout(500);
-    // Tabla sigue visible
-    await expect(assetsPage.tableRows.first()).toBeVisible();
+    await expect.poll(() => assetsPage.getCodes()).toEqual([...first].reverse());
   });
 });

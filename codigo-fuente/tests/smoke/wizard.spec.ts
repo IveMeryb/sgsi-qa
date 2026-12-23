@@ -19,6 +19,7 @@
  *     /esgsi/context-scope/monitoring-results/
  */
 import { test, expect } from '../../fixtures/auth.fixture';
+import { expectNoServerError } from '../../helpers/pageHealth';
 
 // ── Wizard ─────────────────────────────────────────────────────────────
 test.describe('Wizard @smoke @wizard', () => {
@@ -63,6 +64,7 @@ test.describe('Wizard @smoke @wizard', () => {
     await page.goto('/esgsi/wizard/formalization/');
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('/esgsi/wizard/formalization/');
+    await expectNoServerError(page);
   });
 
   test('Los steps del Wizard son accesibles vía sidebar expandido', async ({ wizardPage, page }) => {
@@ -107,6 +109,7 @@ test.describe('Contexto y Alcance @smoke @context-scope', () => {
 
       // El sidebar debe estar presente — indica que la app cargó correctamente
       await expect(page.locator('button').filter({ hasText: 'Wizard' })).toBeVisible({ timeout: 8_000 });
+      await expectNoServerError(page);
     });
   }
 

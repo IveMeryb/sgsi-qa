@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
+import { authFile } from './helpers/authDir';
 
 dotenv.config();
 
@@ -31,12 +32,12 @@ export default defineConfig({
     navigationTimeout: 30_000,
     locale: 'es-CL',
     timezoneId: 'America/Santiago',
-    storageState: 'auth/admin.json',
+    storageState: authFile('admin'),
   },
   projects: [
     {
       name: 'chrome',
-      use: { ...devices['Desktop Chrome'], ...(channel ? { channel } : {}), storageState: 'auth/admin.json' },
+      use: { ...devices['Desktop Chrome'], ...(channel ? { channel } : {}), storageState: authFile('admin') },
     },
   ],
   outputDir: 'test-results-mock/',

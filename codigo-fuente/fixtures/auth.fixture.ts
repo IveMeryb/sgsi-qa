@@ -25,6 +25,7 @@ import { ContextScopePage } from '../pages/ContextScopePage';
 import { OrganizationPage } from '../pages/OrganizationPage';
 import { SecurityEventsPage } from '../pages/SecurityEventsPage';
 import { SoaPage } from '../pages/SoaPage';
+import { authFile } from '../helpers/authDir';
 import { attachTokenCapture } from '../helpers/apiAuth';
 
 // ── Tipos ──────────────────────────────────────────────────────────────
@@ -89,7 +90,7 @@ export const test = base.extend<AuthFixtures>({
   adminPage: async ({ browser }, use) => {
     const ctx = await browser.newContext({
       baseURL: BASE_URL,
-      storageState: 'auth/admin.json',
+      storageState: authFile('admin'),
     });
     const page = await ctx.newPage();
     // Enganchar ANTES de cualquier goto() del test, para no perderse las
@@ -102,10 +103,10 @@ export const test = base.extend<AuthFixtures>({
 
   // Rol Revisor — solo disponible si REVIEWER_* está en .env
   reviewerPage: async ({ browser }, use) => {
-    const storageFile = 'auth/reviewer.json';
+    const storageFile = authFile('reviewer');
     if (!fs.existsSync(storageFile)) {
       throw new Error(
-        'No se encontró auth/reviewer.json. ' +
+        'No se encontró ' + storageFile + '. ' +
         'Agrega REVIEWER_EMAIL, REVIEWER_PASSWORD y REVIEWER_TOTP_SECRET al .env y corre el setup.'
       );
     }
@@ -118,10 +119,10 @@ export const test = base.extend<AuthFixtures>({
 
   // Rol Aprobador
   approverPage: async ({ browser }, use) => {
-    const storageFile = 'auth/approver.json';
+    const storageFile = authFile('approver');
     if (!fs.existsSync(storageFile)) {
       throw new Error(
-        'No se encontró auth/approver.json. ' +
+        'No se encontró ' + storageFile + '. ' +
         'Agrega APPROVER_EMAIL, APPROVER_PASSWORD y APPROVER_TOTP_SECRET al .env y corre el setup.'
       );
     }
@@ -134,8 +135,8 @@ export const test = base.extend<AuthFixtures>({
 
   // Rol Autor — reutiliza admin.json si AUTHOR_EMAIL === USER_EMAIL
   authorPage: async ({ browser }, use) => {
-    const authorFile = 'auth/author.json';
-    const adminFile = 'auth/admin.json';
+    const authorFile = authFile('author');
+    const adminFile = authFile('admin');
     const sameAsAdmin =
       process.env.AUTHOR_EMAIL &&
       process.env.USER_EMAIL &&

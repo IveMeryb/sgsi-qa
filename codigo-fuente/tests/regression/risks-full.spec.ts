@@ -14,6 +14,7 @@
  *     /esgsi/soa-controls/risk-control-linkage/ — Vínculo de Controles
  */
 import { test, expect } from '../../fixtures/auth.fixture';
+import { expectNoServerError, expectTableHasRows } from '../../helpers/pageHealth';
 
 // ── Riesgos Aceptados ──────────────────────────────────────────────────
 test.describe('Riesgos Aceptados @regression @risks', () => {
@@ -22,6 +23,7 @@ test.describe('Riesgos Aceptados @regression @risks', () => {
     await page.goto('/esgsi/risk-management/accepted-risks/');
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('/esgsi/risk-management/accepted-risks/');
+    await expectNoServerError(page);
   });
 
   test('Riesgos aceptados no redirige a login', async ({ page }) => {
@@ -40,6 +42,7 @@ test.describe('Riesgos Aceptados @regression @risks', () => {
     for (const r of routes) {
       await r.fn();
       expect(risksPage.page.url()).toContain(r.url.replace(/^\//, ''));
+      await expectNoServerError(risksPage.page);
     }
   });
 });
@@ -63,6 +66,7 @@ test.describe('Planificación y Recursos del SGSI @regression @planning', () => 
       expect(page.url()).toContain(route.url.replace(/^\//, ''));
       // Verificar que no hay un error de servidor real (la página debe tener el sidebar/nav activo)
       await expect(page.locator('button').filter({ hasText: 'Wizard' })).toBeVisible({ timeout: 8_000 });
+      await expectNoServerError(page);
     });
   }
 
@@ -75,6 +79,8 @@ test.describe('Planificación y Recursos del SGSI @regression @planning', () => 
     // No redirige a login
     expect(page.url()).not.toContain('/app/');
     expect(page.url()).toContain('/esgsi/planning-resources/initiative/');
+    await expectNoServerError(page);
+    await expectTableHasRows(page);
   });
 
   test('Las 3 sub-secciones de Planificación son accesibles en secuencia', async ({ page }) => {
@@ -87,6 +93,7 @@ test.describe('Planificación y Recursos del SGSI @regression @planning', () => 
       await page.goto(url);
       await page.waitForLoadState('networkidle');
       expect(page.url()).toContain(url.replace(/^\//, ''));
+      await expectNoServerError(page);
     }
   });
 });
@@ -98,12 +105,17 @@ test.describe('Controles y SoA @regression @soa', () => {
     await page.goto('/esgsi/soa-controls/applicability-statement/');
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('/esgsi/soa-controls/applicability-statement/');
+    await expectNoServerError(page);
+    // La SoA debe listar controles del Anexo A (códigos del tipo A.5.1)
+    await expectTableHasRows(page);
+    await expect(page.locator('table tbody')).toContainText(/A\.\d+\.\d+/);
   });
 
   test('Vínculo de Controles es accesible', async ({ page }) => {
     await page.goto('/esgsi/soa-controls/risk-control-linkage/');
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('/esgsi/soa-controls/risk-control-linkage/');
+    await expectNoServerError(page);
   });
 
   test('Vínculo de Controles no redirige a login', async ({ page }) => {
@@ -121,6 +133,7 @@ test.describe('Controles y SoA @regression @soa', () => {
       await page.goto(url);
       await page.waitForLoadState('networkidle');
       expect(page.url()).toContain(url.replace(/^\//, ''));
+      await expectNoServerError(page);
     }
   });
 });

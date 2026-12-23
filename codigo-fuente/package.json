@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "node --import tsx --test \"tests/unit/*.test.ts\"",
     "test:unit:coverage": "node --import tsx --test --experimental-test-coverage \"tests/unit/*.test.ts\"",
-    "mock:demo": "node mock-sgsi/run-mock-demo.js"
+    "mock:demo": "node mock-sgsi/run-mock-demo.js",
+    "mock:defects": "node mock-sgsi/run-mock-defects.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.44.0",

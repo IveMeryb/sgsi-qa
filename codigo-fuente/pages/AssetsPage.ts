@@ -29,6 +29,11 @@ export class AssetsPage extends BasePage {
   // ── Tabla ─────────────────────────────────────────────────────────────
   readonly tableRows: Locator;
   readonly sortByCode: Locator;
+  readonly codeCells: Locator;
+
+  // ── Formulario de alta ────────────────────────────────────────────────
+  readonly assetDialog: Locator;
+  readonly assetDialogSaveBtn: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -46,6 +51,10 @@ export class AssetsPage extends BasePage {
 
     this.tableRows = page.locator('table tbody tr, [role="row"]:not([role="columnheader"])');
     this.sortByCode = page.locator('button', { hasText: 'Código' });
+    this.codeCells = page.locator('table tbody tr td:first-child');
+
+    this.assetDialog = page.locator('[role="dialog"]');
+    this.assetDialogSaveBtn = this.assetDialog.locator('button', { hasText: /Guardar/i });
   }
 
   async goto(): Promise<void> {
@@ -57,6 +66,18 @@ export class AssetsPage extends BasePage {
   async openAddAssetForm(): Promise<void> {
     await this.addAssetBtn.click();
     await this.page.waitForSelector('[role="dialog"]', { timeout: 8_000 });
+  }
+
+  /** Crea un activo mínimo (solo el nombre) desde el formulario de alta */
+  async createAsset(name: string): Promise<void> {
+    await this.openAddAssetForm();
+    await this.assetDialog.locator('input').first().fill(name);
+    await this.assetDialogSaveBtn.click();
+  }
+
+  /** Códigos de la columna "Código", en el orden en que se muestran */
+  async getCodes(): Promise<string[]> {
+    return (await this.codeCells.allTextContents()).map((t) => t.trim());
   }
 
   /** Busca un activo por nombre */

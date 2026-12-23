@@ -4,6 +4,9 @@
  * Estas pantallas existen para que las pruebas de regresión y E2E publicadas
  * en este repositorio puedan ejecutarse sin acceso al sistema de la empresa.
  */
+// Inyección de defectos para evaluar la efectividad de las pruebas (npm run mock:defects).
+// Sin la variable MOCK_DEFECT la maqueta se comporta con normalidad.
+const D = process.env.MOCK_DEFECT || '';
 const ASSETS = [
   ['AC-001', 'Servidor de archivos (ficticio)', 'Hardware', 'Área TI', 'Infraestructura', 3, 3, 2, 'Alta'],
   ['AC-002', 'Base de datos de clientes (ficticia)', 'Datos', 'Área Comercial', 'Información', 3, 3, 3, 'Alta'],
@@ -52,21 +55,21 @@ function assetsHtml(page) {
 let active=${JSON.stringify(ASSETS)};const deleted=${JSON.stringify(DELETED)};let list=active,asc=true;
 const rows=document.getElementById('rows'),q=document.getElementById('q');
 function draw(){const t=q.value.toLowerCase();rows.replaceChildren();
- list.filter(r=>r[1].toLowerCase().includes(t)).forEach(r=>{const tr=document.createElement('tr');
+ list.filter(r=>${D==='D03'?'true':'r[1].toLowerCase().includes(t)'}).forEach(r=>{const tr=document.createElement('tr');
   tr.innerHTML=r.map(c=>'<td>'+c+'</td>').join('')+'<td><button type="button">Abrir menú</button></td>';rows.appendChild(tr);});}
 q.addEventListener('input',draw);
-document.getElementById('sort').addEventListener('click',()=>{list=[...list].sort((a,b)=>asc?a[0].localeCompare(b[0]):b[0].localeCompare(a[0]));asc=!asc;draw();});
-function tab(which){list=which==='a'?active:deleted;
+document.getElementById('sort').addEventListener('click',()=>{${D==='D06'?'':"list=[...list].sort((a,b)=>asc?a[0].localeCompare(b[0]):b[0].localeCompare(a[0]));"}asc=!asc;draw();});
+function tab(which){${D==='D07'?'':"list=which==='a'?active:deleted;"}
  document.getElementById('tab-active').setAttribute('aria-selected',String(which==='a'));
  document.getElementById('tab-deleted').setAttribute('aria-selected',String(which!=='a'));draw();}
 document.getElementById('tab-active').addEventListener('click',()=>tab('a'));
 document.getElementById('tab-deleted').addEventListener('click',()=>tab('d'));
 const dlg=document.getElementById('dlg');
-document.getElementById('add').addEventListener('click',()=>{dlg.hidden=false;});
+document.getElementById('add').addEventListener('click',()=>{${D==='D04'?'':'dlg.hidden=false;'}});
 document.getElementById('cancel').addEventListener('click',()=>{dlg.hidden=true;});
 document.getElementById('save').addEventListener('click',()=>{const n=document.getElementById('f-name').value.trim();if(!n)return;
  active=[...active,['AC-'+String(active.length+100),n,document.getElementById('f-type').value||'-',document.getElementById('f-owner').value||'-','-',1,1,1,'Baja']];
- list=active;dlg.hidden=true;draw();});
+ ${D==='D05'?'active.pop();':''}list=active;dlg.hidden=true;draw();});
 draw();
 </script>`);
 }
@@ -78,10 +81,15 @@ function kpiHtml(page) {
 <div class="card">${KPIS.map((k) => `<h3>${k}</h3>`).join('')}</div>`);
 }
 
+const errorPage = (page) => page('Error', '<div class="card"><p>Error 500: Error del servidor. Intente nuevamente más tarde.</p></div>');
 module.exports = function modules(path, { page }) {
+  if (D === 'D09' && path === '/esgsi/risk-management/risk-matrix/') return errorPage(page);
+  if (D === 'D10' && path === '/esgsi/doc-flow/inbox/') return errorPage(page);
   if (path === '/esgsi/asset-inventory/') return assetsHtml(page);
   if (path === '/esgsi/context-scope/kpi/') return kpiHtml(page);
-  const g = GENERIC[path];
+  let g = GENERIC[path];
+  if (g && D === 'D08' && path === '/esgsi/doc-flow/current-documents/') g = [g[0], g[1], [g[2][0], ['Política de Seguridad de la Información', '1.0', 'Borrador']]];
+  if (g && D === 'D11' && path === '/esgsi/soa-controls/applicability-statement/') g = [g[0], g[1], [g[2][0]]];
   if (g) return page(g[0], `<div class="card"><p>${g[1]}</p>${g[2] ? tbl(g[2]) : ''}</div>`);
   return null;
 };

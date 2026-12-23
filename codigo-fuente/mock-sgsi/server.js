@@ -11,6 +11,7 @@
 const http = require('http');
 const crypto = require('crypto');
 
+const DEFECT = process.env.MOCK_DEFECT || ''; // inyección de defectos, ver modules.js
 const PORT = Number(process.env.MOCK_PORT || 4173);
 const SECRET = 'mock-sgsi-secret-no-es-real';
 const COMPANY_MAIN = 'MERY CORP II';
@@ -235,7 +236,7 @@ function routeHtml(path) {
       return page('Organización', `<div class="card"><label>Razón social</label><input value="MERY CORP II (ficticia)" disabled><label>RUT</label><input value="76.000.001-1" disabled><p><button class="btn" type="button">Editar</button></p></div>`);
     case '/esgsi/governance/persons/':
       return page('Personas', `<div class="card"><input type="search" placeholder="Buscar por nombre, RUT o correo"><p><button class="btn" type="button">Agregar persona</button></p>
-<table><thead><tr><th>RUT</th><th>Nombre</th><th>Correo</th></tr></thead><tbody>${personsRows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+<table><thead><tr><th>RUT</th><th>Nombre</th><th>Correo</th></tr></thead><tbody>${(DEFECT === 'D12' ? [] : personsRows).map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
     case '/esgsi/context-scope/scope/':
       return page('Alcance del SGSI', `<div class="card"><p><button class="btn" type="button">Nueva Versión</button></p>
 <table><thead><tr><th>Versión</th><th>Estado</th><th>Fecha</th></tr></thead><tbody><tr><td>1.0</td><td>Publicado</td><td>2026-05-01</td></tr></tbody></table></div>`);
@@ -273,14 +274,14 @@ http.createServer(async (req, res) => {
   if (path.startsWith('/apiesgsi/')) {
     if (req.method === 'POST' && path === '/apiesgsi/auth/login') {
       const b = await readJson(req);
-      const u = USERS.find((x) => x.email === String(b.email || '').toLowerCase() && x.password === b.password);
+      const u = USERS.find((x) => x.email === String(b.email || '').toLowerCase() && (DEFECT === 'D01' || x.password === b.password));
       return u ? json(res, 200, { pre: sign({ step: 1, email: u.email }, 5 * 60_000) }) : json(res, 401, { message: 'Credenciales inválidas' });
     }
     if (req.method === 'POST' && path === '/apiesgsi/auth/2fa') {
       const b = await readJson(req);
       const p = verify(b.pre);
       const u = p && USERS.find((x) => x.email === p.email);
-      if (!u || p.step !== 1 || !verifyTotp(u.totp, b.code)) return json(res, 401, { message: 'Código 2FA inválido' });
+      if (!u || p.step !== 1 || !(DEFECT === 'D02' ? /^\d{6}$/.test(b.code || '') : verifyTotp(u.totp, b.code))) return json(res, 401, { message: 'Código 2FA inválido' });
       return json(res, 200, { pre: sign({ step: 2, email: u.email }, 5 * 60_000), companies: u.companies });
     }
     if (req.method === 'POST' && path === '/apiesgsi/auth/session') {

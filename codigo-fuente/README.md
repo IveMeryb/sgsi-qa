@@ -1,6 +1,6 @@
 # Código fuente: suite de pruebas y prototipo local
 
-Esta carpeta contiene todo lo necesario para ejecutar las pruebas de humo y las pruebas de API contra el **prototipo local** del SGSI. No requiere acceso al sistema real ni credenciales reales.
+Esta carpeta contiene todo lo necesario para ejecutar contra el **prototipo local** del SGSI las pruebas de humo, de regresión y E2E, las pruebas de API y las pruebas unitarias, y para medir si la suite detecta defectos (sección 4.1). No requiere acceso al sistema real ni credenciales reales.
 
 ## 1. Requisitos
 
@@ -31,11 +31,13 @@ Este único comando levanta el prototipo en `http://localhost:4173/esgsi/`, ejec
 
 **Resultado esperado:** la última línea indica `47 passed`.
 
-Para ver el reporte HTML:
+Cada corrida **genera** el reporte HTML en `playwright-report-mock/` y **reemplaza** el de la corrida anterior (por ejemplo, `mock:all` sobrescribe el de `mock:smoke`). Para **abrirlo**:
 
 ```bash
 npm run mock:report
 ```
+
+`mock:report` no genera nada: solo publica el último reporte en `http://localhost:9323` y deja la terminal ocupada hasta que se cierre con `Ctrl + C`.
 
 ### 3.1 Pruebas de regresión y E2E sobre el prototipo
 
@@ -62,7 +64,7 @@ npm run test:unit            # 43 pruebas con node:test y tsx
 npm run test:unit:coverage   # con informe de cobertura
 ```
 
-Cubren la lógica pura de los helpers del framework en cinco archivos: `totp.test.ts` (9), `testData.test.ts` (4), `incidentTestData.test.ts` (12: datos de incidentes, valores límite y roles), `soaTestData.test.ts` (10) y `defectMatrix.test.ts` (8). Resultado esperado: `43 pass` y una cobertura total de líneas de 99,24 % en los 12 archivos que reporta Node (7 helpers y 5 archivos de prueba). No es cobertura del SGSI ni de toda la suite.
+Cubren la lógica pura de los helpers del framework en cinco archivos: `totp.test.ts` (9), `testData.test.ts` (4), `incidentTestData.test.ts` (12: datos de incidentes, valores límite y roles), `soaTestData.test.ts` (10) y `defectMatrix.test.ts` (8). Resultado esperado: `43 pass` y una cobertura total de líneas cercana al 99 % en los 12 archivos que reporta Node (7 helpers y 5 archivos de prueba): 99,24 % con Node 22.23.5; otra ejecución con Node 22.24.0 informó 99,53 %, de modo que el valor exacto varía levemente según la versión de Node. No es cobertura del SGSI ni de toda la suite.
 
 ## 4. Ejecutar las pruebas de API (Postman + Newman)
 
@@ -70,7 +72,35 @@ Cubren la lógica pura de los helpers del framework en cinco archivos: `totp.tes
 npm run mock:api
 ```
 
-Levanta el prototipo, calcula el código TOTP y ejecuta la colección `postman/SGSI_API_maqueta.postman_collection.json` (10 solicitudes, 21 aserciones). **Resultado esperado:** `assertions 21, failed 0`. Los resultados quedan en `newman-report-mock/`. La colección también puede importarse en Postman, con el prototipo en ejecución.
+Levanta el prototipo, calcula el código TOTP y ejecuta la colección `postman/SGSI_API_maqueta.postman_collection.json` (10 solicitudes, 21 aserciones). **Resultado esperado:** `assertions 21, failed 0`. Los resultados quedan en `newman-report-mock/`. Usa el puerto definido en `MOCK_PORT` (4173 por defecto). La colección también puede importarse en Postman, con el prototipo en ejecución.
+
+### 4.1 Medir si la suite detecta defectos
+
+Un resultado `86 passed` solo afirma que la suite no encontró fallos; no dice por sí solo si habría encontrado alguno. Para comprobarlo, el prototipo puede reproducir 12 defectos conocidos (variable `MOCK_DEFECT`, uno por vez) y el siguiente comando ejecuta la suite completa con cada uno:
+
+```bash
+npm run mock:defects              # referencia sin defecto + D01 a D12 (unos 17 minutos)
+npm run mock:defects -- D03 D08   # solo los defectos indicados
+```
+
+Un defecto cuenta como **detectado** si al menos una prueba falla. La corrida de referencia, sin defecto, debe quedar en verde.
+
+| ID | Defecto introducido en el prototipo |
+|---|---|
+| D01 | El login acepta cualquier contraseña |
+| D02 | El 2FA acepta cualquier código de 6 dígitos |
+| D03 | El buscador de activos no filtra |
+| D04 | "Agregar activo" no abre el formulario |
+| D05 | Guardar un activo no lo agrega a la tabla |
+| D06 | Ordenar por Código no ordena |
+| D07 | La pestaña "No Vigentes" no cambia la lista |
+| D08 | Un documento vigente aparece como "Borrador" |
+| D09 | La matriz de riesgos muestra una pantalla de error (500) |
+| D10 | La bandeja de entrada muestra una pantalla de error (500) |
+| D11 | La Declaración de Aplicabilidad no muestra ningún control |
+| D12 | El listado de Personas aparece vacío |
+
+**Resultados medidos (22-12-2026):** con las aserciones originales la suite detectó 2 de los 12 defectos (D01 y D02); tras reforzar las aserciones detecta 12 de 12, con la referencia sin defecto en `86 passed`. La lista de defectos surgió de una revisión externa y las pruebas se reforzaron a partir de ella, por lo que 12 de 12 no es una medida independiente: la suite aún contiene pruebas que solo comprueban que la pantalla cargue (ruta correcta y ausencia de errores), y otros defectos fuera de esta lista podrían no detectarse. Es una medición sobre el prototipo, no sobre el SGSI real.
 
 ## 5. Verificar los tipos (opcional)
 
@@ -87,14 +117,20 @@ npm run typecheck
 | `helpers/` | Utilidades: TOTP (RFC 6238), datos de prueba, autenticación de API |
 | `data/` | Datos de prueba centralizados (leen variables de entorno) |
 | `tests/smoke/` | Pruebas de humo: login con 2FA, panel, gobierno, wizard y contexto/alcance |
+| `tests/regression/` | Pruebas de regresión: inventario de activos, riesgos, planificación, SoA y flujo documental |
+| `tests/e2e/` | Prueba E2E: cadena de riesgos del SGSI |
+| `tests/unit/` | Pruebas unitarias de los helpers (`node:test` + `tsx`) |
 | `mock-sgsi/` | Prototipo local (servidor Node sin dependencias) y ejecutor de pruebas |
 | `postman/` | Colección de pruebas de API |
+| `auth-mock/` | Sesiones del prototipo (se crea al ejecutar; las sesiones reales, si existen, quedan en `auth/` y no se tocan) |
 | `global-setup.ts` | Login de 4 pasos con TOTP una vez por corrida; guarda la sesión por rol |
 
 ## 7. Alcance y límites
 
 - El prototipo cubre las pantallas necesarias para las pruebas de humo (login de 4 pasos con 2FA, panel, gobierno, wizard y contexto/alcance) y para una selección de pruebas de regresión y E2E (inventario de activos, KPIs, gestión y tratamiento de riesgos, planificación, SoA y flujo documental). Las demás pruebas del trabajo completo (por ejemplo ciclo de vida de incidentes, completar la SoA y pruebas que describen defectos específicos del sistema) corren solo contra el ambiente real de la empresa y **no se publican**.
 - Las pruebas pasan porque el prototipo se construyó para cumplir los mismos selectores: demuestran que el framework funciona (TOTP, fixtures, POM, esperas, reportes), no que el SGSI real esté libre de defectos.
+- Las pruebas se reforzaron para verificar contenido y efecto (filas filtradas, formulario visible, estado "Publicado", ausencia de pantallas de error), pero parte de la suite sigue comprobando solo que cada pantalla cargue. Ver sección 4.1.
+- Las aserciones reforzadas se validaron únicamente contra el prototipo.
 - El token del prototipo dura 8 horas (el real, unos 120 segundos).
 
 ## 8. Problemas frecuentes

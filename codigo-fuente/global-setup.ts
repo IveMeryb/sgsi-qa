@@ -13,6 +13,7 @@ import { chromium, type FullConfig, expect } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 import dotenv from 'dotenv';
+import { AUTH_DIR, authFile } from './helpers/authDir';
 import { generateTOTPSafe, validateTOTPSecret } from './helpers/totp';
 
 dotenv.config();
@@ -40,13 +41,13 @@ function buildRoles(): RoleConfig[] {
       'Verifica el archivo .env.'
     );
   }
-  roles.push({ name: 'admin', email: adminEmail, password: adminPassword, totpSecret: adminTotp, storageStatePath: 'auth/admin.json' });
+  roles.push({ name: 'admin', email: adminEmail, password: adminPassword, totpSecret: adminTotp, storageStatePath: authFile('admin') });
 
   if (process.env.REVIEWER_EMAIL && process.env.REVIEWER_PASSWORD && process.env.REVIEWER_TOTP_SECRET) {
-    roles.push({ name: 'reviewer', email: process.env.REVIEWER_EMAIL, password: process.env.REVIEWER_PASSWORD, totpSecret: process.env.REVIEWER_TOTP_SECRET, storageStatePath: 'auth/reviewer.json' });
+    roles.push({ name: 'reviewer', email: process.env.REVIEWER_EMAIL, password: process.env.REVIEWER_PASSWORD, totpSecret: process.env.REVIEWER_TOTP_SECRET, storageStatePath: authFile('reviewer') });
   }
   if (process.env.APPROVER_EMAIL && process.env.APPROVER_PASSWORD && process.env.APPROVER_TOTP_SECRET) {
-    roles.push({ name: 'approver', email: process.env.APPROVER_EMAIL, password: process.env.APPROVER_PASSWORD, totpSecret: process.env.APPROVER_TOTP_SECRET, storageStatePath: 'auth/approver.json' });
+    roles.push({ name: 'approver', email: process.env.APPROVER_EMAIL, password: process.env.APPROVER_PASSWORD, totpSecret: process.env.APPROVER_TOTP_SECRET, storageStatePath: authFile('approver') });
   }
   if (
     process.env.AUTHOR_EMAIL &&
@@ -59,7 +60,7 @@ function buildRoles(): RoleConfig[] {
       email: process.env.AUTHOR_EMAIL,
       password: process.env.AUTHOR_PASSWORD,
       totpSecret: process.env.AUTHOR_TOTP_SECRET,
-      storageStatePath: 'auth/author.json',
+      storageStatePath: authFile('author'),
     });
   }
 
@@ -144,7 +145,7 @@ async function loginRole(baseURL: string, role: RoleConfig): Promise<void> {
     console.log(`  [setup] Sesion guardada → ${role.storageStatePath}`);
 
   } catch (err) {
-    const screenshotPath = `auth/${role.name}-login-error.png`;
+    const screenshotPath = `${AUTH_DIR}/${role.name}-login-error.png`;
     await page.screenshot({ path: screenshotPath, fullPage: true });
     console.error(`  [setup] FALLO login para "${role.name}". Screenshot: ${screenshotPath}`);
     throw err;

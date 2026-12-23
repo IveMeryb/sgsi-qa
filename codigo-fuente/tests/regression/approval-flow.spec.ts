@@ -8,64 +8,69 @@
  *   Crear documentos:    /esgsi/doc-flow/create/
  */
 import { test, expect } from '../../fixtures/auth.fixture';
+import { expectNoServerError, expectTableHasRows } from '../../helpers/pageHealth';
 
 test.describe('Flujo de Aprobación Documental @regression @approval', () => {
 
-  test('la bandeja de entrada carga sin errores', async ({ approvalFlowPage }) => {
+  test('la bandeja de entrada carga sin errores', async ({ approvalFlowPage, page }) => {
     await approvalFlowPage.gotoInbox();
-    // O hay items, o está vacía — no debe haber error de JS
-    const url = approvalFlowPage.page.url();
-    expect(url).toContain('/esgsi/doc-flow/inbox/');
+    expect(page.url()).toContain('/esgsi/doc-flow/inbox/');
+    await expectNoServerError(page);
+    // O hay documentos pendientes, o se informa que la bandeja está vacía
+    await expect.poll(async () =>
+      (await approvalFlowPage.getInboxCount()) > 0 || (await approvalFlowPage.emptyInboxMsg.first().isVisible()),
+    ).toBe(true);
   });
 
-  test('"Mis documentos" carga correctamente', async ({ approvalFlowPage }) => {
+  test('"Mis documentos" carga correctamente', async ({ approvalFlowPage, page }) => {
     await approvalFlowPage.gotoMyDocuments();
-    expect(approvalFlowPage.page.url()).toContain('/esgsi/doc-flow/my-documents/');
+    expect(page.url()).toContain('/esgsi/doc-flow/my-documents/');
+    await expectNoServerError(page);
+    await expectTableHasRows(page);
   });
 
-  test('"Documentos vigentes" carga correctamente', async ({ approvalFlowPage }) => {
+  test('"Documentos vigentes" carga correctamente', async ({ approvalFlowPage, page }) => {
     await approvalFlowPage.gotoCurrentDocuments();
-    expect(approvalFlowPage.page.url()).toContain('/esgsi/doc-flow/current-documents/');
+    expect(page.url()).toContain('/esgsi/doc-flow/current-documents/');
+    await expectNoServerError(page);
+    await expectTableHasRows(page);
   });
 
   test('los documentos vigentes tienen badge "Publicado"', async ({ approvalFlowPage, page }) => {
     await approvalFlowPage.gotoCurrentDocuments();
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(1000);
-
-    const rowCount = await approvalFlowPage.inboxItems.count();
-    if (rowCount > 0) {
-      // Si hay documentos vigentes, debe haber algún indicador de estado
-      const publishedVisible = await approvalFlowPage.publishedBadge.first().isVisible();
-      const hasStateIndicator = publishedVisible || (rowCount > 0);
-      expect(hasStateIndicator).toBe(true);
-    } else {
-      // Sin documentos: página cargó sin error
-      expect(page.url()).toContain('/esgsi/doc-flow/current-documents/');
-    }
+    await expectNoServerError(page);
+    await expectTableHasRows(page);
+    // Todas las filas de "Documentos vigentes" deben estar en estado Publicado
+    const rows = await approvalFlowPage.inboxItems.allTextContents();
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) expect(row).toContain('Publicado');
   });
 
   test('la sección "Crear documentos" tiene acceso', async ({ page }) => {
     await page.goto('/esgsi/doc-flow/create/');
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('/esgsi/doc-flow/create/');
+    await expectNoServerError(page);
   });
 
   test('la sección de configuración de flujo es accesible', async ({ page }) => {
     await page.goto('/esgsi/doc-flow/configuration/');
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('/esgsi/doc-flow/configuration/');
+    await expectNoServerError(page);
   });
 
   test('la sección de edición de documentos es accesible', async ({ page }) => {
     await page.goto('/esgsi/doc-flow/edition/');
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('/esgsi/doc-flow/edition/');
+    await expectNoServerError(page);
   });
 
   test('la sección de grupos de documentos es accesible', async ({ page }) => {
     await page.goto('/esgsi/doc-flow/groups/');
     await page.waitForLoadState('networkidle');
     expect(page.url()).toContain('/esgsi/doc-flow/groups/');
+    await expectNoServerError(page);
   });
 });

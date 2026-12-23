@@ -10,6 +10,7 @@ import { test, expect } from '../../fixtures/auth.fixture';
 import { LoginPage } from '../../pages/LoginPage';
 import { USERS } from '../../data/test-data';
 import { generateTOTP, generateTOTPSafe } from '../../helpers/totp';
+import { authFile } from '../../helpers/authDir';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -26,9 +27,9 @@ test.describe('Login con 2FA @smoke @auth', () => {
   });
 
   test('storageState guardado contiene cookies/tokens de sesión', async () => {
-    // Verifica que el archivo auth/admin.json existe y tiene datos de sesión
+    // Verifica que el archivo de sesión del rol admin existe y tiene datos de sesión
     const fs = await import('fs');
-    const sessionFile = 'auth/admin.json';
+    const sessionFile = authFile('admin');
     expect(fs.existsSync(sessionFile)).toBe(true);
 
     const session = JSON.parse(fs.readFileSync(sessionFile, 'utf-8'));

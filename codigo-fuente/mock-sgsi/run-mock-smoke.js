@@ -1,7 +1,7 @@
 /**
  * Ejecuta las pruebas de humo (@smoke) contra la MAQUETA local del SGSI.
  *   node mock-sgsi/run-mock-smoke.js [argumentos extra de playwright]
- * - Respalda y limpia auth/*.json (las sesiones del ambiente real no sirven con la maqueta).
+ * - Guarda las sesiones del prototipo en auth-mock/ (nunca toca auth/, donde están las sesiones reales).
  * - Levanta el servidor, corre Playwright con playwright.mock.config.ts y lo apaga.
  */
 const { spawn } = require('child_process');
@@ -28,15 +28,9 @@ const env = {
 // Vacías (no borradas): dotenv no sobrescribe variables ya definidas, así el .env real no se cuela
 for (const r of ['REVIEWER', 'APPROVER', 'AUTHOR']) for (const f of ['EMAIL', 'PASSWORD', 'TOTP_SECRET']) env[`${r}_${f}`] = '';
 
-// Respaldar sesiones reales
-const authDir = path.join(root, 'auth');
-if (fs.existsSync(authDir)) {
-  const bak = path.join(authDir, '_real_backup');
-  fs.mkdirSync(bak, { recursive: true });
-  for (const f of fs.readdirSync(authDir)) {
-    if (f.endsWith('.json')) fs.renameSync(path.join(authDir, f), path.join(bak, f));
-  }
-}
+// Las sesiones del prototipo se guardan en su propia carpeta (auth-mock/): no se tocan las sesiones reales de auth/
+env.AUTH_DIR = 'auth-mock';
+fs.rmSync(path.join(root, env.AUTH_DIR), { recursive: true, force: true });
 
 const server = spawn(process.execPath, [path.join(__dirname, 'server.js')], { env, stdio: 'inherit' });
 const stop = () => { try { server.kill(); } catch {} };
