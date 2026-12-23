@@ -25,6 +25,8 @@ import { ContextScopePage } from '../pages/ContextScopePage';
 import { OrganizationPage } from '../pages/OrganizationPage';
 import { SecurityEventsPage } from '../pages/SecurityEventsPage';
 import { SoaPage } from '../pages/SoaPage';
+import { GovernancePage } from '../pages/GovernancePage';
+import { PlanningPage } from '../pages/PlanningPage';
 import { authFile } from '../helpers/authDir';
 import { attachTokenCapture } from '../helpers/apiAuth';
 
@@ -43,6 +45,8 @@ export type PageObjects = {
   organizationPage: OrganizationPage;
   securityEventsPage: SecurityEventsPage;
   soaPage: SoaPage;
+  governancePage: GovernancePage;
+  planningPage: PlanningPage;
 };
 
 export type AuthFixtures = PageObjects & {
@@ -77,6 +81,8 @@ export const test = base.extend<AuthFixtures>({
   organizationPage: async ({ page }, use) => use(new OrganizationPage(page)),
   securityEventsPage: async ({ page }, use) => use(new SecurityEventsPage(page)),
   soaPage: async ({ page }, use) => use(new SoaPage(page)),
+  governancePage: async ({ page }, use) => use(new GovernancePage(page)),
+  planningPage: async ({ page }, use) => use(new PlanningPage(page)),
 
   // Página sin sesión — para tests de login y flujos de autenticación
   unauthPage: async ({ browser }, use) => {

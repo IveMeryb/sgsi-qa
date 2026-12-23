@@ -22,21 +22,38 @@ export const CONTEXT_SCOPE_MODULES: ContextScopeModule[] = [
   { label: 'Seguimiento y Resultados', url: '/esgsi/context-scope/monitoring-results/', createAction: /Realizar Seguimiento/i },
 ];
 
+/** Módulos de Contexto y Alcance verificados por las pruebas de humo. */
+export const CONTEXT_SCOPE_SMOKE_MODULES = [
+  { label: 'Contexto organizacional', url: '/esgsi/context-scope/organizational-context/' },
+  { label: 'Análisis FODA',           url: '/esgsi/context-scope/foda/' },
+  { label: 'PESTEL',                  url: '/esgsi/context-scope/pestel/' },
+  { label: 'Resumen Ejecutivo',       url: '/esgsi/context-scope/executive-summary/' },
+  { label: 'Alcance del SGSI',        url: '/esgsi/context-scope/scope/' },
+  { label: 'Objetivos Estratégicos',  url: '/esgsi/context-scope/strategic-objective/' },
+  { label: 'KPIs del SGSI',           url: '/esgsi/context-scope/kpi/' },
+  { label: 'Seguimiento y Resultados', url: '/esgsi/context-scope/monitoring-results/' },
+] as const;
+
 /**
  * ContextScopePage — utilidades para módulos Contexto y Alcance (fuera del Wizard).
  */
 export class ContextScopePage extends BasePage {
-  readonly sidebarWizard: Locator;
+  readonly scopeUrl = '/esgsi/context-scope/scope/';
+  readonly kpiUrl = '/esgsi/context-scope/kpi/';
 
   constructor(page: Page) {
     super(page);
-    this.sidebarWizard = page.locator('button').filter({ hasText: 'Wizard' });
+  }
+
+  /** Botón de la pantalla actual por su texto (acepta texto o expresión regular) */
+  buttonByText(text: RegExp | string): Locator {
+    return this.page.locator('button', { hasText: text });
   }
 
   async gotoModule(mod: ContextScopeModule): Promise<void> {
     await this.page.goto(mod.url);
-    await this.page.waitForLoadState('networkidle');
-    await this.page.waitForTimeout(800);
+    await this.waitForLoad();
+    await this.expectAppShell();
   }
 
   async clickMainAction(text: RegExp | string): Promise<void> {
@@ -44,7 +61,7 @@ export class ContextScopePage extends BasePage {
     await btn.waitFor({ state: 'visible', timeout: 10_000 });
     if (await btn.isEnabled()) {
       await btn.click();
-      await this.page.waitForTimeout(1500);
+      await this.page.waitForLoadState('networkidle');
     }
   }
 

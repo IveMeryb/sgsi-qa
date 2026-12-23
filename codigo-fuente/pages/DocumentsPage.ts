@@ -1,4 +1,4 @@
-import { type Page, type Locator } from '@playwright/test';
+import { type Page, type Locator, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 /**
@@ -82,6 +82,8 @@ export class DocumentsPage extends BasePage {
 
   async searchDocument(term: string): Promise<void> {
     await this.searchInput.fill(term);
-    await this.page.waitForTimeout(600);
+    // Espera por condición (valor aplicado y red en reposo), no un tiempo fijo
+    await expect(this.searchInput).toHaveValue(term);
+    await this.page.waitForLoadState('networkidle');
   }
 }

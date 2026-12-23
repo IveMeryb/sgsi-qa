@@ -46,31 +46,15 @@ test.describe('Flujo de Aprobación Documental @regression @approval', () => {
     for (const row of rows) expect(row).toContain('Publicado');
   });
 
-  test('la sección "Crear documentos" tiene acceso', async ({ page }) => {
-    await page.goto('/esgsi/doc-flow/create/');
-    await page.waitForLoadState('networkidle');
-    expect(page.url()).toContain('/esgsi/doc-flow/create/');
-    await expectNoServerError(page);
-  });
-
-  test('la sección de configuración de flujo es accesible', async ({ page }) => {
-    await page.goto('/esgsi/doc-flow/configuration/');
-    await page.waitForLoadState('networkidle');
-    expect(page.url()).toContain('/esgsi/doc-flow/configuration/');
-    await expectNoServerError(page);
-  });
-
-  test('la sección de edición de documentos es accesible', async ({ page }) => {
-    await page.goto('/esgsi/doc-flow/edition/');
-    await page.waitForLoadState('networkidle');
-    expect(page.url()).toContain('/esgsi/doc-flow/edition/');
-    await expectNoServerError(page);
-  });
-
-  test('la sección de grupos de documentos es accesible', async ({ page }) => {
-    await page.goto('/esgsi/doc-flow/groups/');
-    await page.waitForLoadState('networkidle');
-    expect(page.url()).toContain('/esgsi/doc-flow/groups/');
-    await expectNoServerError(page);
-  });
+  const sections = [
+    ['la sección "Crear documentos" tiene acceso', 'create'],
+    ['la sección de configuración de flujo es accesible', 'configuration'],
+    ['la sección de edición de documentos es accesible', 'edition'],
+    ['la sección de grupos de documentos es accesible', 'groups'],
+  ] as const;
+  for (const [title, key] of sections) {
+    test(title, async ({ approvalFlowPage }) => {
+      await approvalFlowPage.openModule(approvalFlowPage.urls[key]);
+    });
+  }
 });

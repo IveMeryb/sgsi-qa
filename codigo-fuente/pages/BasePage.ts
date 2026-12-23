@@ -1,4 +1,5 @@
 import { type Page, type Locator, expect } from '@playwright/test';
+import { expectNoServerError } from '../helpers/pageHealth';
 
 /**
  * BasePage — Clase base para todos los Page Objects.
@@ -17,6 +18,8 @@ export class BasePage {
   readonly modalConfirmButton: Locator;
   readonly modalCancelButton: Locator;
   readonly pageTitle: Locator;
+  /** Botón "Wizard" del menú lateral: indica que la aplicación cargó y hay sesión activa */
+  readonly sidebarWizardBtn: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -33,6 +36,7 @@ export class BasePage {
     this.modalConfirmButton = page.getByRole('dialog').getByRole('button', { name: /confirmar|aceptar|guardar|sí/i });
     this.modalCancelButton = page.getByRole('dialog').getByRole('button', { name: /cancelar|cerrar|no/i });
     this.pageTitle = page.getByRole('heading', { level: 1 });
+    this.sidebarWizardBtn = page.locator('button').filter({ hasText: 'Wizard' });
   }
 
   // Puede ser sobreescrito por subclases con ruta específica
@@ -41,8 +45,48 @@ export class BasePage {
   }
 
   async waitForLoad(): Promise<void> {
+    await this.waitForGenericLoad();
+  }
+
+  /**
+   * Espera de carga común a toda página (red en reposo y sin indicador de carga).
+   * Las subclases pueden sobrescribir waitForLoad() con esperas propias de su módulo;
+   * la navegación genérica (open/openModule) usa esta versión para no depender de ellas.
+   */
+  protected async waitForGenericLoad(): Promise<void> {
     await this.page.waitForLoadState('networkidle');
     await expect(this.loadingSpinner).toBeHidden({ timeout: 15_000 });
+  }
+
+  /** Navega a una ruta y espera a que la página termine de cargar */
+  async open(url: string): Promise<void> {
+    await this.page.goto(url);
+    await this.waitForGenericLoad();
+  }
+
+  /** Verifica que la URL actual corresponda a la ruta indicada */
+  async expectOnRoute(url: string): Promise<void> {
+    const escaped = url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    await expect(this.page).toHaveURL(new RegExp(escaped));
+  }
+
+  /** La aplicación cargó: no se redirigió al login, el menú lateral está visible y no hay error del servidor */
+  async expectAppShell(): Promise<void> {
+    await expect(this.page).not.toHaveURL(/\/app\//);
+    await expect(this.sidebarWizardBtn).toBeVisible({ timeout: 8_000 });
+    await expectNoServerError(this.page);
+  }
+
+  /** Abre un módulo y verifica ruta y aplicación cargada. Uso: pruebas de humo de navegación */
+  async openModule(url: string): Promise<void> {
+    await this.open(url);
+    await this.expectOnRoute(url);
+    await this.expectAppShell();
+  }
+
+  /** Encabezados de columna de la tabla visible */
+  async getTableHeaders(): Promise<string[]> {
+    return this.page.locator('th').allTextContents();
   }
 
   async expectSuccessToast(): Promise<void> {

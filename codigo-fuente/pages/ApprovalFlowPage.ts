@@ -15,6 +15,9 @@ export class ApprovalFlowPage extends BasePage {
     myDocuments: '/esgsi/doc-flow/my-documents/',
     current:     '/esgsi/doc-flow/current-documents/',
     edition:     '/esgsi/doc-flow/edition/',
+    create:      '/esgsi/doc-flow/create/',
+    configuration: '/esgsi/doc-flow/configuration/',
+    groups:      '/esgsi/doc-flow/groups/',
   } as const;
 
   // ── Bandeja de entrada ────────────────────────────────────────────────

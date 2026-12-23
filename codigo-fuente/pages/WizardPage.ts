@@ -1,4 +1,4 @@
-import { type Page, type Locator } from '@playwright/test';
+import { type Page, type Locator, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 /**
@@ -39,6 +39,7 @@ export class WizardPage extends BasePage {
   readonly reviewDetailsBtn: Locator;
 
   // ── Wizard Steps (sidebar links) ──────────────────────────────────────
+  readonly wizardGroupBtn: Locator;
   readonly stepWelcome: Locator;
   readonly stepContext: Locator;
   readonly stepManagement: Locator;
@@ -63,6 +64,7 @@ export class WizardPage extends BasePage {
     this.reviewDetailsBtn = page.locator('button', { hasText: 'Revisar Detalles' }).first();
 
     // Steps in sidebar
+    this.wizardGroupBtn = page.locator('button').filter({ hasText: /^Wizard$/ });
     this.stepWelcome = page.locator('a[href="/esgsi/wizard/welcome/"]', { hasText: 'Bienvenido' });
     this.stepContext = page.locator('a[href="/esgsi/wizard/context/"]', { hasText: 'Contexto' });
     this.stepManagement = page.locator('a[href="/esgsi/wizard/management/"]', { hasText: 'Activos y Riesgos' });
@@ -80,6 +82,14 @@ export class WizardPage extends BasePage {
 
   async goto(): Promise<void> {
     return this.gotoWelcome();
+  }
+
+  /** Expande el grupo "Wizard" del menú lateral para mostrar sus pasos */
+  async expandWizardGroup(): Promise<void> {
+    if (await this.wizardGroupBtn.isVisible({ timeout: 3_000 })) {
+      await this.wizardGroupBtn.click();
+    }
+    await expect(this.stepContext).toBeVisible({ timeout: 8_000 });
   }
 
   async gotoWelcome(): Promise<void> {

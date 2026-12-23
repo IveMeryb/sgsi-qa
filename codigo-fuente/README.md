@@ -112,7 +112,7 @@ npm run typecheck
 
 | Ruta | Descripción |
 |---|---|
-| `pages/` | Page Objects (uno por módulo, extienden `BasePage`) |
+| `pages/` | `BasePage` y los Page Objects (uno por módulo). Concentran rutas, selectores y la navegación; las pruebas no deben escribirlos |
 | `fixtures/` | Fixtures multirol de Playwright (administrador, revisor, aprobador, autor) |
 | `helpers/` | Utilidades: TOTP (RFC 6238), datos de prueba, autenticación de API |
 | `data/` | Datos de prueba centralizados (leen variables de entorno) |
@@ -142,3 +142,16 @@ npm run typecheck
 | Puerto 4173 ocupado (`EADDRINUSE`) | Hay otra instancia del prototipo abierta, por ejemplo `npm run mock:demo` mientras se ejecuta `npm run mock:all` | Detener la otra instancia con `Ctrl + C` y repetir. En Windows, si quedó un proceso abierto: `netstat -ano \| findstr :4173` para ver su PID y `taskkill /PID <PID> /F` para cerrarlo. También se puede usar otro puerto con `MOCK_PORT` |
 | Fallos al instalar o ejecutar pruebas unitarias | Versión de Node inferior a 22 | Comprobar con `node --version` e instalar Node 22 o superior |
 | Falla el segundo factor | El código está en el borde de su ventana de 30 s | El framework espera una ventana segura; repetir si persiste |
+
+## 9. Cómo agregar un módulo nuevo
+
+El patrón evita que un cambio en una pantalla obligue a modificar muchas pruebas. Para cubrir un módulo nuevo:
+
+1. **Page Object** en `pages/NombreModuloPage.ts`, que extiende `BasePage`. Define ahí la ruta (`urls`), los selectores como propiedades `readonly` y las acciones del módulo (`gotoX`, `searchX`). Si el módulo tiene varias pantallas, exporta además una lista (por ejemplo `GOVERNANCE_MODULES`).
+2. **Fixture** en `fixtures/auth.fixture.ts`: agregar el Page Object al tipo `PageObjects` y a la lista de fixtures, de modo que las pruebas lo reciban ya instanciado y autenticado.
+3. **Especificación** en `tests/<capa>/nombre.spec.ts`, con la etiqueta de su capa (`@smoke`, `@regression` o `@e2e`).
+4. **Convenciones:**
+   - No usar `page.goto`, `page.locator` ni rutas escritas a mano en las pruebas: se usan los métodos y propiedades del Page Object (`openModule(url)` navega y verifica que la aplicación cargó).
+   - No usar `waitForTimeout`: se espera una condición (`expect(...).toBeVisible()`, `expect.poll(...)`, `waitForLoadState`).
+   - Una prueba debe verificar el efecto que anuncia su título (contenido, estado, número de filas), no solo la URL.
+5. Si el módulo existe en el prototipo, agregar un defecto asociado en `mock-sgsi/` y comprobarlo con `npm run mock:defects` (sección 4.1).

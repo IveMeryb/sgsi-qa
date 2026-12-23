@@ -94,7 +94,7 @@ export class LoginPage {
 
     // Confirmar que entró a la aplicación (Wizard o dashboard cargado)
     await this.page.waitForLoadState('networkidle');
-    await this.page.waitForTimeout(2000);
+    await expect(this.emailInput).toBeHidden({ timeout: 15_000 });
   }
 
   async expectLoginError(): Promise<void> {

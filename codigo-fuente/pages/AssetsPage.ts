@@ -1,4 +1,4 @@
-import { type Page, type Locator } from '@playwright/test';
+import { type Page, type Locator, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 /**
@@ -83,7 +83,9 @@ export class AssetsPage extends BasePage {
   /** Busca un activo por nombre */
   async searchAsset(name: string): Promise<void> {
     await this.searchInput.fill(name);
-    await this.page.waitForTimeout(600);
+    // Espera por condición (valor aplicado y red en reposo), no un tiempo fijo
+    await expect(this.searchInput).toHaveValue(name);
+    await this.page.waitForLoadState('networkidle');
   }
 
   /** Retorna el número de filas visibles en la tabla */

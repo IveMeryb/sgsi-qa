@@ -68,10 +68,8 @@ test.describe('Inventario de Activos @regression @assets', () => {
     await expect(assetsPage.tableRows.filter({ hasText: name })).toHaveCount(1);
   });
 
-  test('las columnas de la tabla son las esperadas', async ({ page }) => {
-    await page.goto('/esgsi/asset-inventory/');
-    await page.waitForLoadState('networkidle');
-    const headers = await page.locator('th').allTextContents();
+  test('las columnas de la tabla son las esperadas', async ({ assetsPage }) => {
+    const headers = await assetsPage.getTableHeaders();
     expect(headers.some(h => h.includes('Nombre'))).toBe(true);
     expect(headers.some(h => h.includes('Tipo'))).toBe(true);
     expect(headers.some(h => h.includes('Criticidad'))).toBe(true);

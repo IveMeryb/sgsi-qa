@@ -4,7 +4,6 @@
  * Basados en DOM real inspeccionado: la aplicación en el ambiente de pruebas
  */
 import { test, expect } from '../../fixtures/auth.fixture';
-import { expectNoServerError } from '../../helpers/pageHealth';
 
 test.describe('Dashboard @smoke @dashboard', () => {
 
@@ -42,11 +41,8 @@ test.describe('Dashboard @smoke @dashboard', () => {
     await expect(dashboardPage.quickLinkAssets).toBeVisible({ timeout: 10_000 });
   });
 
-  test('la URL debe ser la ruta del dashboard', async ({ page }) => {
-    await page.goto('/esgsi/dashboard/');
-    await page.waitForLoadState('networkidle');
-    expect(page.url()).toContain('/esgsi/dashboard/');
-    await expectNoServerError(page);
+  test('la URL debe ser la ruta del dashboard', async ({ dashboardPage }) => {
+    await dashboardPage.openModule(dashboardPage.url);
   });
 
   test('el link "Inventario activos" existe y es visible en el dashboard', async ({ dashboardPage }) => {

@@ -12,12 +12,15 @@ export class OrganizationPage extends BasePage {
   readonly saveBtn: Locator;
   readonly cancelBtn: Locator;
   readonly editableInputs: Locator;
+  /** Todos los campos del formulario, editables o no */
+  readonly formFields: Locator;
 
   constructor(page: Page) {
     super(page);
     this.editBtn = page.locator('main button', { hasText: 'Editar' });
     this.saveBtn = page.locator('main button', { hasText: 'Guardar' });
     this.cancelBtn = page.locator('main button', { hasText: 'Cancelar' });
+    this.formFields = page.locator('main input, main textarea');
     this.editableInputs = page.locator('main input:not([disabled]), main textarea:not([disabled])');
   }
 
@@ -39,7 +42,6 @@ export class OrganizationPage extends BasePage {
     const current = await field.inputValue();
     await field.fill(current.trim() || 'MERY CORP TEST');
     await this.saveBtn.click();
-    await this.page.waitForTimeout(1500);
     await this.editBtn.waitFor({ state: 'visible', timeout: 10_000 });
   }
 }
