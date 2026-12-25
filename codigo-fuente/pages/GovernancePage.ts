@@ -13,6 +13,11 @@ export const GOVERNANCE_MODULES = [
   { label: 'Partes interesadas',        url: '/esgsi/stake-holder/' },
 ] as const;
 
+/** Módulos que solo se verifican por carga: Organización y Personas tienen sus pruebas con contenido propio. */
+export const GOVERNANCE_LOAD_MODULES = GOVERNANCE_MODULES.filter(
+  m => m.label !== 'Organización' && m.label !== 'Personas',
+);
+
 /**
  * GovernancePage — Gobierno del SGSI (Personas y navegación entre módulos de gobierno).
  * Ruta de Personas: /esgsi/governance/persons/

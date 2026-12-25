@@ -58,8 +58,7 @@ export class AssetsPage extends BasePage {
   }
 
   async goto(): Promise<void> {
-    await this.page.goto(this.url);
-    await this.waitForLoad();
+    await this.navigate(this.url);
   }
 
   /** Abre el formulario de creación de activo */

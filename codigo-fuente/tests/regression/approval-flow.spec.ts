@@ -1,56 +1,44 @@
 /**
  * @regression @approval
- * Tests de regresión para el Flujo de Aprobación Documental.
- * Rutas:
- *   Bandeja entrada:     /esgsi/doc-flow/inbox/
- *   Mis documentos:      /esgsi/doc-flow/my-documents/
- *   Documentos vigentes: /esgsi/doc-flow/current-documents/
- *   Crear documentos:    /esgsi/doc-flow/create/
+ * Regresión del Flujo de Aprobación Documental.
+ * Las tres pantallas con contenido propio (bandeja, mis documentos, vigentes) lo comprueban;
+ * las demás secciones se verifican por carga.
  */
 import { test, expect } from '../../fixtures/auth.fixture';
-import { expectNoServerError, expectTableHasRows } from '../../helpers/pageHealth';
 
-test.describe('Flujo de Aprobación Documental @regression @approval', () => {
+test.describe('US-006 · Versionado y aprobación de documentos (RF-006) @regression @approval', { tag: '@US-006' }, () => {
 
-  test('la bandeja de entrada carga sin errores', async ({ approvalFlowPage, page }) => {
+  test('Dado un aprobador autenticado, cuando abre su bandeja, entonces ve los documentos pendientes o un aviso de bandeja vacía', async ({ approvalFlowPage }) => {
     await approvalFlowPage.gotoInbox();
-    expect(page.url()).toContain('/esgsi/doc-flow/inbox/');
-    await expectNoServerError(page);
-    // O hay documentos pendientes, o se informa que la bandeja está vacía
+    await approvalFlowPage.expectOnRoute(approvalFlowPage.urls.inbox);
+    await approvalFlowPage.expectNoServerError();
     await expect.poll(async () =>
       (await approvalFlowPage.getInboxCount()) > 0 || (await approvalFlowPage.emptyInboxMsg.first().isVisible()),
     ).toBe(true);
   });
 
-  test('"Mis documentos" carga correctamente', async ({ approvalFlowPage, page }) => {
+  test('Dado un autor autenticado, cuando abre "Mis documentos", entonces ve los documentos que creó', async ({ approvalFlowPage }) => {
     await approvalFlowPage.gotoMyDocuments();
-    expect(page.url()).toContain('/esgsi/doc-flow/my-documents/');
-    await expectNoServerError(page);
-    await expectTableHasRows(page);
+    await approvalFlowPage.expectOnRoute(approvalFlowPage.urls.myDocuments);
+    await approvalFlowPage.expectNoServerError();
+    await approvalFlowPage.expectTableHasRows();
   });
 
-  test('"Documentos vigentes" carga correctamente', async ({ approvalFlowPage, page }) => {
+  test('Dado un usuario autenticado, cuando abre "Documentos vigentes", entonces todos los documentos listados figuran como Publicado', async ({ approvalFlowPage }) => {
     await approvalFlowPage.gotoCurrentDocuments();
-    expect(page.url()).toContain('/esgsi/doc-flow/current-documents/');
-    await expectNoServerError(page);
-    await expectTableHasRows(page);
-  });
-
-  test('los documentos vigentes tienen badge "Publicado"', async ({ approvalFlowPage, page }) => {
-    await approvalFlowPage.gotoCurrentDocuments();
-    await expectNoServerError(page);
-    await expectTableHasRows(page);
-    // Todas las filas de "Documentos vigentes" deben estar en estado Publicado
+    await approvalFlowPage.expectOnRoute(approvalFlowPage.urls.current);
+    await approvalFlowPage.expectNoServerError();
+    await approvalFlowPage.expectTableHasRows();
     const rows = await approvalFlowPage.inboxItems.allTextContents();
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) expect(row).toContain('Publicado');
   });
 
   const sections = [
-    ['la sección "Crear documentos" tiene acceso', 'create'],
-    ['la sección de configuración de flujo es accesible', 'configuration'],
-    ['la sección de edición de documentos es accesible', 'edition'],
-    ['la sección de grupos de documentos es accesible', 'groups'],
+    ['Dado un usuario autorizado, cuando abre "Crear documentos", entonces puede iniciar un documento nuevo', 'create'],
+    ['Dado un usuario autorizado, cuando abre la configuración del flujo, entonces la sección está disponible', 'configuration'],
+    ['Dado un usuario autorizado, cuando abre la edición de documentos, entonces la sección está disponible', 'edition'],
+    ['Dado un usuario autorizado, cuando abre los grupos de documentos, entonces la sección está disponible', 'groups'],
   ] as const;
   for (const [title, key] of sections) {
     test(title, async ({ approvalFlowPage }) => {

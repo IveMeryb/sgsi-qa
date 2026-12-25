@@ -1,6 +1,7 @@
 /**
  * @smoke @governance
  * Smoke tests del módulo Gobierno del SGSI y Partes Interesadas.
+ * Organización y Personas se verifican con contenido propio; los demás módulos, por carga.
  *
  * Rutas verificadas:
  *   /esgsi/governance/company/          — Organización
@@ -13,43 +14,42 @@
  *   /esgsi/stake-holder/                — Partes interesadas
  */
 import { test, expect } from '../../fixtures/auth.fixture';
-import { GOVERNANCE_MODULES } from '../../pages/GovernancePage';
-import { expectTableHasRows } from '../../helpers/pageHealth';
+import { GOVERNANCE_LOAD_MODULES } from '../../pages/GovernancePage';
 
-test.describe('Gobierno del SGSI @smoke @governance', () => {
+test.describe('US-010 · Suite de regresión: Gobierno del SGSI @smoke @governance', { tag: '@US-010' }, () => {
 
-  for (const mod of GOVERNANCE_MODULES) {
-    test(`"${mod.label}" carga sin errores`, async ({ governancePage }) => {
+  for (const mod of GOVERNANCE_LOAD_MODULES) {
+    test(`Dado un administrador autenticado, cuando abre «${mod.label}», entonces el módulo está disponible`, async ({ governancePage }) => {
       await governancePage.openModule(mod.url);
     });
   }
 
-  test('Personas muestra tabla con columnas RUT / Nombre / Correo', async ({ governancePage }) => {
+  test('Dado un administrador autenticado, cuando abre «Personas», entonces ve el listado con RUT, nombre y correo', async ({ governancePage }) => {
     await governancePage.gotoPersons();
     const headers = await governancePage.getTableHeaders();
     expect(headers.some(h => h.includes('RUT'))).toBe(true);
     expect(headers.some(h => h.includes('Nombre'))).toBe(true);
     // La tabla debe listar personas, no solo mostrar sus encabezados
-    await expectTableHasRows(governancePage.page);
+    await governancePage.expectTableHasRows();
   });
 
-  test('Personas tiene buscador por nombre/RUT/correo', async ({ governancePage }) => {
+  test('Dado un administrador autenticado, cuando abre «Personas», entonces puede buscar por nombre, RUT o correo', async ({ governancePage }) => {
     await governancePage.gotoPersons();
     await expect(governancePage.personsSearchInput).toBeVisible({ timeout: 10_000 });
   });
 
-  test('Personas tiene botón "Agregar persona"', async ({ governancePage }) => {
+  test('Dado un administrador autenticado, cuando abre «Personas», entonces puede agregar una persona', async ({ governancePage }) => {
     await governancePage.gotoPersons();
     await expect(governancePage.addPersonBtn).toBeVisible({ timeout: 10_000 });
   });
 
-  test('Organización muestra formulario con campos editables', async ({ organizationPage }) => {
+  test('Dado un administrador autenticado, cuando abre «Organización», entonces ve los datos de la organización en un formulario', async ({ organizationPage }) => {
     await organizationPage.goto();
     // La página de organización tiene inputs del formulario
     await expect.poll(() => organizationPage.formFields.count()).toBeGreaterThan(0);
   });
 
-  test('Organización tiene botón "Editar"', async ({ organizationPage }) => {
+  test('Dado un administrador autenticado, cuando abre «Organización», entonces puede editar sus datos', async ({ organizationPage }) => {
     await organizationPage.goto();
     await expect(organizationPage.editBtn).toBeVisible({ timeout: 10_000 });
   });

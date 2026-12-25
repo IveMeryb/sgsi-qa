@@ -57,7 +57,7 @@ export class SecurityEventsPage extends BasePage {
   readonly confirmAndStartRcaBtn: Locator;
   readonly confirmDiscardBtn: Locator;
 
-  // ── Roles (post-migración FK → corvus.person) ─────────────────────────
+  // ── Roles (post-migración de claves foráneas) ─────────────────────────
   readonly assignedToField: Locator;
   readonly controllerField: Locator;
   readonly investigatorField: Locator;

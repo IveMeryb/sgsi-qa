@@ -5,17 +5,18 @@
  */
 import { test, expect } from '../../fixtures/auth.fixture';
 
-test.describe('Dashboard @smoke @dashboard', () => {
+test.describe('US-010 · Suite de regresión: Dashboard @smoke @dashboard', { tag: '@US-010' }, () => {
 
   test.beforeEach(async ({ dashboardPage }) => {
     await dashboardPage.goto();
   });
 
-  test('debe cargar el dashboard con la sección de KPIs', async ({ dashboardPage }) => {
+  test('Dado un administrador autenticado, cuando entra al dashboard, entonces ve la sección de KPIs configurados', async ({ dashboardPage }) => {
+    await dashboardPage.expectOnRoute(dashboardPage.url);
     await expect(dashboardPage.kpiSection).toBeVisible({ timeout: 15_000 });
   });
 
-  test('debe mostrar tarjetas de KPI con porcentajes', async ({ dashboardPage }) => {
+  test('Dado un administrador autenticado, cuando entra al dashboard, entonces ve tarjetas de KPI con su porcentaje de avance', async ({ dashboardPage }) => {
     const texts = await dashboardPage.getKpiCardTexts();
     expect(texts.length).toBeGreaterThan(0);
     // Al menos un KPI debe tener un porcentaje
@@ -23,32 +24,22 @@ test.describe('Dashboard @smoke @dashboard', () => {
     expect(hasPercentage).toBe(true);
   });
 
-  test('debe mostrar el mapa de relaciones', async ({ dashboardPage }) => {
+  test('Dado un administrador autenticado, cuando entra al dashboard, entonces ve el mapa de relaciones', async ({ dashboardPage }) => {
     await expect(dashboardPage.relationshipMap).toBeVisible({ timeout: 10_000 });
   });
 
-  test('debe mostrar la matriz de riesgo', async ({ dashboardPage }) => {
+  test('Dado un administrador autenticado, cuando entra al dashboard, entonces ve la matriz de riesgo', async ({ dashboardPage }) => {
     await expect(dashboardPage.riskMatrix).toBeVisible({ timeout: 10_000 });
   });
 
-  test('debe mostrar documentos/políticas del SGSI', async ({ dashboardPage }) => {
+  test('Dado un administrador autenticado, cuando entra al dashboard, entonces ve los documentos y políticas del SGSI', async ({ dashboardPage }) => {
     const titles = await dashboardPage.getDocumentTitles();
     expect(titles.length).toBeGreaterThan(0);
   });
 
-  test('los links de acceso rápido deben ser visibles', async ({ dashboardPage }) => {
+  test('Dado un administrador autenticado, cuando entra al dashboard, entonces dispone de accesos rápidos que llevan al módulo correcto', async ({ dashboardPage, assetsPage }) => {
     await expect(dashboardPage.quickLinkWizard).toBeVisible({ timeout: 10_000 });
     await expect(dashboardPage.quickLinkAssets).toBeVisible({ timeout: 10_000 });
-  });
-
-  test('la URL debe ser la ruta del dashboard', async ({ dashboardPage }) => {
-    await dashboardPage.openModule(dashboardPage.url);
-  });
-
-  test('el link "Inventario activos" existe y es visible en el dashboard', async ({ dashboardPage }) => {
-    // Verifica que el link está presente con el href correcto
-    await expect(dashboardPage.quickLinkAssets).toBeVisible({ timeout: 10_000 });
-    const href = await dashboardPage.quickLinkAssets.getAttribute('href');
-    expect(href).toContain('/esgsi/asset-inventory/');
+    await expect(dashboardPage.quickLinkAssets).toHaveAttribute('href', assetsPage.url);
   });
 });

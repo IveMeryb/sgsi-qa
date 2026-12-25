@@ -53,6 +53,8 @@ export class WizardPage extends BasePage {
   // ── Management page ───────────────────────────────────────────────────
   readonly managementTitle: Locator;
   readonly reviewBtn: Locator;
+  readonly level2Heading: Locator;
+  readonly progressIndicator: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -78,6 +80,8 @@ export class WizardPage extends BasePage {
     // Management page
     this.managementTitle = page.locator('h1', { hasText: /Activos y.*Riesgos/i });
     this.reviewBtn = page.locator('button', { hasText: 'Revisar' }).first();
+    this.level2Heading = page.getByText(/Nivel 2/i).first();
+    this.progressIndicator = page.getByText(/Secciones|En progreso/i).first();
   }
 
   async goto(): Promise<void> {
@@ -93,23 +97,19 @@ export class WizardPage extends BasePage {
   }
 
   async gotoWelcome(): Promise<void> {
-    await this.page.goto(this.urls.welcome);
-    await this.waitForLoad();
+    await this.navigate(this.urls.welcome);
   }
 
   async gotoContext(): Promise<void> {
-    await this.page.goto(this.urls.context);
-    await this.waitForLoad();
+    await this.navigate(this.urls.context);
   }
 
   async gotoManagement(): Promise<void> {
-    await this.page.goto(this.urls.management);
-    await this.waitForLoad();
+    await this.navigate(this.urls.management);
   }
 
   async gotoScope(): Promise<void> {
-    await this.page.goto(this.urls.scope);
-    await this.waitForLoad();
+    await this.navigate(this.urls.scope);
   }
 
   /** Retorna los textos de las 3 tarjetas de nivel del wizard */

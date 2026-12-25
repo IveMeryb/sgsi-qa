@@ -1,4 +1,4 @@
-# Estrategia de automatización de pruebas del SGSI "Corvus ESGSI"
+# Estrategia de automatización de pruebas del SGSI
 
 Documento del Taller de Integración Profesional (TIP-INF-401). Autora: Ivette Mery Barraza, QA Analyst.
 
@@ -53,18 +53,20 @@ El archivo `.github/workflows/pruebas.yml` ejecuta la suite en cada `push` y `pu
 ```bash
 cd codigo-fuente
 npm install
-npm run mock:smoke        # 47 pruebas
-npm run mock:regression   # 29 pruebas
-npm run mock:e2e          # 10 pruebas
-npm run mock:all          # 86 pruebas
+npm run mock:smoke        # 36 pruebas
+npm run mock:regression   # 25 pruebas
+npm run mock:e2e          # 2 pruebas
+npm run mock:all          # 63 pruebas
 npm run mock:api          # 10 solicitudes, 21 aserciones
 ```
 
-Resultados verificados desde un clon limpio del repositorio (ejecución local sobre el prototipo): `86 passed` y `10 requests, 21 assertions, 0 failed`.
+Resultados verificados desde un clon limpio del repositorio (ejecución local sobre el prototipo): `63 passed` y `10 requests, 21 assertions, 0 failed`.
 
 ### Efectividad de la suite
 
-Que las pruebas pasen no demuestra por sí solo que detecten fallos. Por eso el prototipo puede reproducir 12 defectos conocidos, uno por vez (`npm run mock:defects`). Una revisión externa del 22-12-2026 encontró que la suite detectaba solo 2 de los 12, porque varias aserciones eran siempre verdaderas o revisaban solo la URL. Tras reforzarlas (verificar filas filtradas, formulario visible, estado "Publicado", orden de la tabla, ausencia de pantallas de error) la suite detecta los 12, con la referencia sin defectos en `86 passed`. La lista surgió de esa revisión, de modo que no es una medida independiente, y parte de la suite sigue comprobando solo que cada pantalla cargue. Detalle en `codigo-fuente/README.md`, sección 4.1.
+Las pruebas están escritas como criterios de aceptación de alto nivel («Dado…, cuando…, entonces…») y llevan la etiqueta de su historia de usuario (`@US-001` a `@US-010`), de modo que la suite sigue el backlog; la tabla de trazabilidad está en `codigo-fuente/README.md`, sección 3.2. Una historia se ejecuta por separado con `npm run mock:story -- --tag=US-001`.
+
+Que las pruebas pasen no demuestra por sí solo que detecten fallos. Por eso el prototipo puede reproducir 12 defectos conocidos, uno por vez (`npm run mock:defects`). Con las aserciones originales (medición del 22-12-2026) la suite detectaba solo 2 de los 12, porque varias aserciones eran siempre verdaderas o revisaban solo la URL. Tras reforzarlas (verificar filas filtradas, formulario visible, estado "Publicado", orden de la tabla, ausencia de pantallas de error) la suite detecta los 12, con la referencia sin defectos en `63 passed` (suite consolidada, sin pruebas duplicadas). La lista surgió de esa revisión, de modo que no es una medida independiente, y parte de la suite sigue comprobando solo que cada pantalla cargue. Detalle en `codigo-fuente/README.md`, sección 4.1.
 
 ## 8. Producto final
 

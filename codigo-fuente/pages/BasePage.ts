@@ -1,5 +1,5 @@
 import { type Page, type Locator, expect } from '@playwright/test';
-import { expectNoServerError } from '../helpers/pageHealth';
+import { expectNoServerError, expectTableHasRows } from '../helpers/pageHealth';
 
 /**
  * BasePage — Clase base para todos los Page Objects.
@@ -58,6 +58,12 @@ export class BasePage {
     await expect(this.loadingSpinner).toBeHidden({ timeout: 15_000 });
   }
 
+  /** Navega a una ruta y espera con la espera propia de la página (waitForLoad). Lo usan los métodos goto* de cada Page Object */
+  protected async navigate(url: string): Promise<void> {
+    await this.page.goto(url);
+    await this.waitForLoad();
+  }
+
   /** Navega a una ruta y espera a que la página termine de cargar */
   async open(url: string): Promise<void> {
     await this.page.goto(url);
@@ -82,6 +88,16 @@ export class BasePage {
     await this.open(url);
     await this.expectOnRoute(url);
     await this.expectAppShell();
+  }
+
+  /** La pantalla no muestra un error del servidor */
+  async expectNoServerError(): Promise<void> {
+    await expectNoServerError(this.page);
+  }
+
+  /** La tabla principal lista al menos `min` filas de datos */
+  async expectTableHasRows(min = 1): Promise<void> {
+    await expectTableHasRows(this.page, min);
   }
 
   /** Encabezados de columna de la tabla visible */

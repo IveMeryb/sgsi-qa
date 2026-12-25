@@ -34,15 +34,26 @@ export const CONTEXT_SCOPE_SMOKE_MODULES = [
   { label: 'Seguimiento y Resultados', url: '/esgsi/context-scope/monitoring-results/' },
 ] as const;
 
+const SCOPE_URL = '/esgsi/context-scope/scope/';
+const KPI_URL = '/esgsi/context-scope/kpi/';
+
+/** Módulos que solo se verifican por carga: los dos con contenido propio (Alcance y KPIs) tienen su prueba específica. */
+export const CONTEXT_SCOPE_LOAD_MODULES = CONTEXT_SCOPE_SMOKE_MODULES.filter(
+  m => m.url !== SCOPE_URL && m.url !== KPI_URL,
+);
+
 /**
  * ContextScopePage — utilidades para módulos Contexto y Alcance (fuera del Wizard).
  */
 export class ContextScopePage extends BasePage {
-  readonly scopeUrl = '/esgsi/context-scope/scope/';
-  readonly kpiUrl = '/esgsi/context-scope/kpi/';
+  readonly scopeUrl = SCOPE_URL;
+  readonly kpiUrl = KPI_URL;
+
+  readonly newVersionBtn: Locator;
 
   constructor(page: Page) {
     super(page);
+    this.newVersionBtn = this.buttonByText(/Nueva versión/i);
   }
 
   /** Botón de la pantalla actual por su texto (acepta texto o expresión regular) */
@@ -51,8 +62,7 @@ export class ContextScopePage extends BasePage {
   }
 
   async gotoModule(mod: ContextScopeModule): Promise<void> {
-    await this.page.goto(mod.url);
-    await this.waitForLoad();
+    await this.navigate(mod.url);
     await this.expectAppShell();
   }
 

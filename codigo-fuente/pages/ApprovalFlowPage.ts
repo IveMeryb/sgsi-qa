@@ -57,18 +57,15 @@ export class ApprovalFlowPage extends BasePage {
   }
 
   async gotoInbox(): Promise<void> {
-    await this.page.goto(this.urls.inbox);
-    await this.waitForLoad();
+    await this.navigate(this.urls.inbox);
   }
 
   async gotoMyDocuments(): Promise<void> {
-    await this.page.goto(this.urls.myDocuments);
-    await this.waitForLoad();
+    await this.navigate(this.urls.myDocuments);
   }
 
   async gotoCurrentDocuments(): Promise<void> {
-    await this.page.goto(this.urls.current);
-    await this.waitForLoad();
+    await this.navigate(this.urls.current);
   }
 
   /** Retorna el número de items en la bandeja */

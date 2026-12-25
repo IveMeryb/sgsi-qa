@@ -3,7 +3,7 @@
 Proyecto del **Taller de Integración Profesional (TIP-INF-401)**, Instituto Profesional San Sebastián, modalidad convalidación por experiencia profesional.
 **Autora:** Ivette Mery Barraza, analista QA en Polite SpA.
 
-Este repositorio contiene una **suite de automatización de pruebas** (Playwright + TypeScript, patrón Page Object Model) para la validación de calidad del SGSI *Corvus ESGSI* (ISO/IEC 27001), junto con un **prototipo local** que permite ejecutarla en cualquier computador.
+Este repositorio contiene una **suite de automatización de pruebas** (Playwright + TypeScript, patrón Page Object Model) para la validación de calidad del SGSI (ISO/IEC 27001), junto con un **prototipo local** que permite ejecutarla en cualquier computador.
 
 ## Aviso de confidencialidad
 
@@ -28,7 +28,7 @@ npm install
 npm run mock:smoke
 ```
 
-Resultado esperado al final de la terminal: `47 passed`. Para regresión y E2E sobre el prototipo: `npm run mock:all` (`86 passed`). El procedimiento completo, con pruebas de API y solución de problemas, está en [`codigo-fuente/README.md`](codigo-fuente/README.md).
+Resultado esperado al final de la terminal: `36 passed`. Para regresión y E2E sobre el prototipo: `npm run mock:all` (`63 passed`). El procedimiento completo, con pruebas de API y solución de problemas, está en [`codigo-fuente/README.md`](codigo-fuente/README.md).
 
 ## Documentación
 

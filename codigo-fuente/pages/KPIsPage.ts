@@ -45,8 +45,7 @@ export class KPIsPage extends BasePage {
   }
 
   async goto(): Promise<void> {
-    await this.page.goto(this.url);
-    await this.waitForLoad();
+    await this.navigate(this.url);
   }
 
   /** Retorna los nombres de los KPIs listados en la página */

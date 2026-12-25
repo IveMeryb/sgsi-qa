@@ -51,8 +51,7 @@ export class DashboardPage extends BasePage {
   }
 
   async goto(): Promise<void> {
-    await this.page.goto(this.url);
-    await this.waitForLoad();
+    await this.navigate(this.url);
   }
 
   /** Retorna el texto de todas las tarjetas KPI visibles */

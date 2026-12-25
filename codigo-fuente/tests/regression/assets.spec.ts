@@ -8,28 +8,28 @@
  */
 import { test, expect } from '../../fixtures/auth.fixture';
 
-test.describe('Inventario de Activos @regression @assets', () => {
+test.describe('US-001 · Gestionar activos (RF-001) @regression @assets', { tag: '@US-001' }, () => {
 
   test.beforeEach(async ({ assetsPage }) => {
     await assetsPage.goto();
   });
 
-  test('debe cargar la página con la tabla de activos', async ({ assetsPage }) => {
+  test('Dado un administrador autenticado, cuando abre el inventario, entonces ve la tabla con los activos registrados', async ({ assetsPage }) => {
     await expect(assetsPage.tableRows.first()).toBeVisible({ timeout: 15_000 });
   });
 
-  test('debe mostrar los botones de acción principales', async ({ assetsPage }) => {
+  test('Dado un administrador autenticado, cuando abre el inventario, entonces dispone de las acciones Agregar, Importar y Exportar', async ({ assetsPage }) => {
     await expect(assetsPage.addAssetBtn).toBeVisible();
     await expect(assetsPage.importExcelBtn).toBeVisible();
     await expect(assetsPage.exportExcelBtn).toBeVisible();
   });
 
-  test('debe mostrar las tabs de vigencia del inventario', async ({ assetsPage }) => {
+  test('Dado un administrador autenticado, cuando abre el inventario, entonces puede alternar entre activos vigentes y no vigentes', async ({ assetsPage }) => {
     await expect(assetsPage.activeTab).toBeVisible();
     await expect(assetsPage.deletedTab).toBeVisible();
   });
 
-  test('la búsqueda por nombre debe filtrar la tabla', async ({ assetsPage }) => {
+  test('Dado un inventario con activos, cuando se busca un activo por nombre, entonces la tabla muestra solo los activos que coinciden', async ({ assetsPage }) => {
     const rowsBefore = await assetsPage.getRowCount();
     expect(rowsBefore).toBeGreaterThan(1);
 
@@ -41,7 +41,7 @@ test.describe('Inventario de Activos @regression @assets', () => {
     for (const row of rows) expect(row.toLowerCase()).toContain('política');
   });
 
-  test('limpiar búsqueda restaura todos los activos', async ({ assetsPage }) => {
+  test('Dada una búsqueda aplicada, cuando se limpia, entonces se restauran todos los activos', async ({ assetsPage }) => {
     const rowsBefore = await assetsPage.getRowCount();
     await assetsPage.searchAsset('xxxxxxxinexistente');
     await expect.poll(() => assetsPage.getRowCount()).toBe(0);
@@ -49,7 +49,7 @@ test.describe('Inventario de Activos @regression @assets', () => {
     await expect.poll(() => assetsPage.getRowCount()).toBe(rowsBefore);
   });
 
-  test('la pestaña "No Vigentes" muestra activos dados de baja', async ({ assetsPage }) => {
+  test('Dado un inventario con activos dados de baja, cuando se abre "No Vigentes", entonces se listan esos activos y su cantidad coincide con la pestaña', async ({ assetsPage }) => {
     const activeRows = await assetsPage.tableRows.allTextContents();
     // El número entre paréntesis de la pestaña debe coincidir con las filas que se listan
     const label = (await assetsPage.deletedTab.textContent()) ?? '';
@@ -59,7 +59,7 @@ test.describe('Inventario de Activos @regression @assets', () => {
     expect(await assetsPage.tableRows.allTextContents()).not.toEqual(activeRows);
   });
 
-  test('el botón "Agregar activo" abre el formulario y un activo nuevo queda en la tabla', async ({ assetsPage }) => {
+  test('Dado un administrador autenticado, cuando agrega un activo, entonces el activo nuevo queda registrado en el inventario', async ({ assetsPage }) => {
     const rowsBefore = await assetsPage.getRowCount();
     const name = `Activo QA ${Date.now()}`;
     await assetsPage.createAsset(name);   // falla si el formulario no se abre
@@ -68,14 +68,14 @@ test.describe('Inventario de Activos @regression @assets', () => {
     await expect(assetsPage.tableRows.filter({ hasText: name })).toHaveCount(1);
   });
 
-  test('las columnas de la tabla son las esperadas', async ({ assetsPage }) => {
+  test('Dado un inventario de activos, cuando se revisa la tabla, entonces muestra la clasificación del activo (nombre, tipo y criticidad)', async ({ assetsPage }) => {
     const headers = await assetsPage.getTableHeaders();
     expect(headers.some(h => h.includes('Nombre'))).toBe(true);
     expect(headers.some(h => h.includes('Tipo'))).toBe(true);
     expect(headers.some(h => h.includes('Criticidad'))).toBe(true);
   });
 
-  test('ordenar por Código ordena la tabla y un segundo clic invierte el orden', async ({ assetsPage }) => {
+  test('Dado un inventario de activos, cuando se ordena por Código, entonces la tabla se ordena y un segundo clic invierte el orden', async ({ assetsPage }) => {
     await expect(assetsPage.sortByCode).toBeVisible();
     const isSorted = (v: string[]) => JSON.stringify(v) === JSON.stringify([...v].sort((x, y) => x.localeCompare(y)));
 

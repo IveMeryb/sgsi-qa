@@ -25,8 +25,7 @@ export class OrganizationPage extends BasePage {
   }
 
   async goto(): Promise<void> {
-    await this.page.goto(this.url);
-    await this.waitForLoad();
+    await this.navigate(this.url);
   }
 
   async enterEditMode(): Promise<void> {

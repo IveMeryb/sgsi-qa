@@ -156,7 +156,7 @@ function page(title, inner) { return shell(title, `<h1>${title}</h1>${inner}`); 
 
 const loginHtml = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Ingreso · SGSI (maqueta)</title><style>${css}</style></head><body>${BANNER}
 <div class="login card">
-<h2>Corvus ESGSI (maqueta)</h2>
+<h2>SGSI (maqueta)</h2>
 <div id="msgs"></div>
 <form id="step1"><label>Correo</label><input id="login-email" type="text" autocomplete="off">
 <label>Contraseña</label><input id="login-password" type="password" autocomplete="off">

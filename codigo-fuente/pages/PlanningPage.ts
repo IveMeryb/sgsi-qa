@@ -8,6 +8,9 @@ export const PLANNING_MODULES = [
   { label: 'Revisión de Recursos', url: '/esgsi/planning-resources/resource-review/' },
 ] as const;
 
+/** Módulos de planificación que solo se verifican por carga: Iniciativas tiene su prueba con contenido propio. */
+export const PLANNING_LOAD_MODULES = PLANNING_MODULES.filter(m => m.label !== 'Iniciativas del SGSI');
+
 /**
  * PlanningPage — Planificación y Recursos del SGSI.
  * Rutas: /esgsi/planning-resources/{initiative|training|resource-review}/

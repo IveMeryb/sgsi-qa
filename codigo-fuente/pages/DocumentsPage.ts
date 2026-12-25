@@ -57,23 +57,19 @@ export class DocumentsPage extends BasePage {
   }
 
   async gotoCreate(): Promise<void> {
-    await this.page.goto(this.urls.create);
-    await this.waitForLoad();
+    await this.navigate(this.urls.create);
   }
 
   async gotoInbox(): Promise<void> {
-    await this.page.goto(this.urls.inbox);
-    await this.waitForLoad();
+    await this.navigate(this.urls.inbox);
   }
 
   async gotoMyDocuments(): Promise<void> {
-    await this.page.goto(this.urls.myDocs);
-    await this.waitForLoad();
+    await this.navigate(this.urls.myDocs);
   }
 
   async gotoCurrentDocuments(): Promise<void> {
-    await this.page.goto(this.urls.current);
-    await this.waitForLoad();
+    await this.navigate(this.urls.current);
   }
 
   async getRowCount(): Promise<number> {

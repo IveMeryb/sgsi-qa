@@ -60,6 +60,8 @@ export type AuthFixtures = PageObjects & {
   authorPage: Page;
   /** Página SIN sesión — para tests de login/auth */
   unauthPage: Page;
+  /** Page Object de login sobre la página sin sesión */
+  guestLoginPage: LoginPage;
 };
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:4173';
@@ -91,6 +93,8 @@ export const test = base.extend<AuthFixtures>({
     await use(page);
     await ctx.close();
   },
+
+  guestLoginPage: async ({ unauthPage }, use) => use(new LoginPage(unauthPage)),
 
   // Rol Admin — storageState configurado en playwright.config.ts
   adminPage: async ({ browser }, use) => {

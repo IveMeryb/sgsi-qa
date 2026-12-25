@@ -1,6 +1,20 @@
 import { type Page, type Locator, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 
+const RISK_URLS = {
+  matrix:         '/esgsi/risk-management/risk-matrix/',
+  organizational: '/esgsi/risk-management/organizational-risks/',
+  accepted:       '/esgsi/risk-management/accepted-risks/',
+  treatment:      '/esgsi/risk-treatment/',
+} as const;
+
+/** Módulos de riesgos que se verifican por carga: la matriz tiene su prueba con contenido propio. */
+export const RISK_LOAD_MODULES = [
+  { label: 'Riesgos aceptados',        url: RISK_URLS.accepted },
+  { label: 'Riesgos organizacionales', url: RISK_URLS.organizational },
+  { label: 'Plan de tratamiento',      url: RISK_URLS.treatment },
+] as const;
+
 /**
  * RisksPage — Módulo de Gestión de Riesgos
  *
@@ -11,12 +25,7 @@ import { BasePage } from './BasePage';
  *   Plan de tratamiento:     /esgsi/risk-treatment/
  */
 export class RisksPage extends BasePage {
-  readonly urls = {
-    matrix:            '/esgsi/risk-management/risk-matrix/',
-    organizational:    '/esgsi/risk-management/organizational-risks/',
-    accepted:          '/esgsi/risk-management/accepted-risks/',
-    treatment:         '/esgsi/risk-treatment/',
-  } as const;
+  readonly urls = RISK_URLS;
 
   // ── Navegación ────────────────────────────────────────────────────────
   readonly navRiskMatrix: Locator;
@@ -57,23 +66,19 @@ export class RisksPage extends BasePage {
   }
 
   async gotoMatrix(): Promise<void> {
-    await this.page.goto(this.urls.matrix);
-    await this.waitForLoad();
+    await this.navigate(this.urls.matrix);
   }
 
   async gotoOrganizational(): Promise<void> {
-    await this.page.goto(this.urls.organizational);
-    await this.waitForLoad();
+    await this.navigate(this.urls.organizational);
   }
 
   async gotoAccepted(): Promise<void> {
-    await this.page.goto(this.urls.accepted);
-    await this.waitForLoad();
+    await this.navigate(this.urls.accepted);
   }
 
   async gotoTreatment(): Promise<void> {
-    await this.page.goto(this.urls.treatment);
-    await this.waitForLoad();
+    await this.navigate(this.urls.treatment);
   }
 
   async getRowCount(): Promise<number> {

@@ -58,6 +58,12 @@ export class SoaPage extends BasePage {
 
   // ── Página principal ──────────────────────────────────────────────────
 
+  /** La SoA lista controles del Anexo A de ISO/IEC 27001 (códigos del tipo A.5.1) */
+  async expectControlCodesListed(): Promise<void> {
+    await this.expectTableHasRows();
+    await expect(this.page.locator('table tbody')).toContainText(/A\.\d+\.\d+/);
+  }
+
   /** Encabezado "Progreso de la SOA" */
   readonly progressHeading: Locator;
 
@@ -166,8 +172,7 @@ export class SoaPage extends BasePage {
   // ── Navegación ────────────────────────────────────────────────────────
 
   override async goto(): Promise<void> {
-    await this.page.goto(this.urls.applicability);
-    await this.waitForLoad();
+    await this.navigate(this.urls.applicability);
   }
 
   /** Cantidad de controles incompletos según el filtro UI */
@@ -183,8 +188,7 @@ export class SoaPage extends BasePage {
   }
 
   async gotoRiskLinkage(): Promise<void> {
-    await this.page.goto(this.urls.riskLinkage);
-    await this.waitForLoad();
+    await this.navigate(this.urls.riskLinkage);
   }
 
   // ── Filtros ───────────────────────────────────────────────────────────

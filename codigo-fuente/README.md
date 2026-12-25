@@ -21,7 +21,7 @@ npm install
 
 Todos los comandos siguientes se ejecutan **dentro de `codigo-fuente/`**. Si aparece `MODULE_NOT_FOUND`, la terminal está en otra carpeta.
 
-## 3. Ejecutar las pruebas de humo (47 pruebas)
+## 3. Ejecutar las pruebas de humo (36 pruebas)
 
 ```bash
 npm run mock:smoke
@@ -29,7 +29,7 @@ npm run mock:smoke
 
 Este único comando levanta el prototipo en `http://localhost:4173/esgsi/`, ejecuta las pruebas `@smoke` con Playwright y apaga el prototipo al terminar. Usa credenciales ficticias definidas en el propio ejecutor.
 
-**Resultado esperado:** la última línea indica `47 passed`.
+**Resultado esperado:** la última línea indica `36 passed`.
 
 Cada corrida **genera** el reporte HTML en `playwright-report-mock/` y **reemplaza** el de la corrida anterior (por ejemplo, `mock:all` sobrescribe el de `mock:smoke`). Para **abrirlo**:
 
@@ -42,12 +42,28 @@ npm run mock:report
 ### 3.1 Pruebas de regresión y E2E sobre el prototipo
 
 ```bash
-npm run mock:regression   # 29 pruebas @regression (inventario de activos, riesgos, planificación, SoA, flujo documental)
-npm run mock:e2e          # 10 pruebas @e2e (cadena de riesgos del SGSI)
-npm run mock:all          # humo + regresión + E2E (86 pruebas)
+npm run mock:regression   # 25 pruebas @regression (inventario de activos, riesgos, planificación, SoA, flujo documental)
+npm run mock:e2e          # 2 pruebas @e2e (recorridos: cadena de riesgos y cadena de KPIs hasta el dashboard)
+npm run mock:all          # humo + regresión + E2E (63 pruebas)
 ```
 
-**Resultado esperado de `mock:all`:** `86 passed`. Ejecución sobre el prototipo; no es evidencia del SGSI real.
+**Resultado esperado de `mock:all`:** `63 passed`. Ejecución sobre el prototipo; no es evidencia del SGSI real.
+
+### 3.2 Trazabilidad con el backlog
+
+Cada prueba está escrita como un criterio de aceptación de alto nivel («Dado…, cuando…, entonces…», el mismo formato de los requerimientos de EA1) y lleva la etiqueta de la historia de usuario que valida. Para ejecutar solo una historia: `npm run mock:story -- --tag=US-001`.
+
+| Historia | Requerimiento | Pruebas del prototipo | Qué verifican (desde la perspectiva de la persona usuaria) | Archivo |
+|---|---|---|---|---|
+| US-001 Gestionar activos | RF-001 | 9 | Ver, buscar, filtrar, ordenar y agregar activos; ver los dados de baja | `tests/regression/assets.spec.ts` |
+| US-002 Evaluar riesgos | RF-002 | 5 | Acceder a los módulos de riesgos, ver la matriz y recorrer la cadena activos → amenazas → matriz → tratamiento | `tests/regression/risks-full.spec.ts`, `tests/e2e/risk-chain.spec.ts` |
+| US-003 Roles y control de acceso | RF-003 | 6 | Acceso de 4 pasos con segundo factor, rechazo de credenciales o códigos inválidos, selección de empresa y reutilización de sesión | `tests/smoke/login.spec.ts` |
+| US-006 Versionado de documentos | RF-006 | 7 | Bandeja del aprobador, mis documentos, documentos vigentes (todos «Publicado») y secciones del flujo | `tests/regression/approval-flow.spec.ts` |
+| US-008 Catálogo de controles | RF-008 | 2 | Catálogo de controles del Anexo A en la SoA y vínculo entre riesgos y controles | `tests/regression/risks-full.spec.ts` |
+| US-009 Validar API REST | RF-009 | 10 solicitudes, 21 aserciones | Contrato de la API (códigos HTTP, token, estructura) con Newman: `npm run mock:api` | `postman/` |
+| US-010 Suite de regresión | RF-010 | 34 | Dashboard, Gobierno, Wizard, Contexto y Alcance, Planificación y recorrido de KPIs hasta el dashboard | `tests/smoke/`, `tests/regression/risks-full.spec.ts`, `tests/e2e/risk-chain.spec.ts` |
+
+Las historias US-004 (historial y trazabilidad), US-005 (incidentes) y US-007 (reportes PDF) se implementaron y se ejecutan en el ambiente de la empresa; su detalle no se publica por confidencialidad y el prototipo no las reproduce.
 
 ### 3.1.1 Usar el prototipo a mano (demostración o sesión con usuario)
 
@@ -76,7 +92,7 @@ Levanta el prototipo, calcula el código TOTP y ejecuta la colección `postman/S
 
 ### 4.1 Medir si la suite detecta defectos
 
-Un resultado `86 passed` solo afirma que la suite no encontró fallos; no dice por sí solo si habría encontrado alguno. Para comprobarlo, el prototipo puede reproducir 12 defectos conocidos (variable `MOCK_DEFECT`, uno por vez) y el siguiente comando ejecuta la suite completa con cada uno:
+Un resultado `63 passed` solo afirma que la suite no encontró fallos; no dice por sí solo si habría encontrado alguno. Para comprobarlo, el prototipo puede reproducir 12 defectos conocidos (variable `MOCK_DEFECT`, uno por vez) y el siguiente comando ejecuta la suite completa con cada uno:
 
 ```bash
 npm run mock:defects              # referencia sin defecto + D01 a D12 (unos 17 minutos)
@@ -100,7 +116,7 @@ Un defecto cuenta como **detectado** si al menos una prueba falla. La corrida de
 | D11 | La Declaración de Aplicabilidad no muestra ningún control |
 | D12 | El listado de Personas aparece vacío |
 
-**Resultados medidos (22-12-2026):** con las aserciones originales la suite detectó 2 de los 12 defectos (D01 y D02); tras reforzar las aserciones detecta 12 de 12, con la referencia sin defecto en `86 passed`. La lista de defectos surgió de una revisión externa y las pruebas se reforzaron a partir de ella, por lo que 12 de 12 no es una medida independiente: la suite aún contiene pruebas que solo comprueban que la pantalla cargue (ruta correcta y ausencia de errores), y otros defectos fuera de esta lista podrían no detectarse. Es una medición sobre el prototipo, no sobre el SGSI real.
+**Resultados medidos (22-12-2026):** con las aserciones originales la suite detectó 2 de los 12 defectos (D01 y D02); tras reforzar las aserciones detecta 12 de 12, con la referencia sin defecto en `63 passed`. La medición con las aserciones originales se hizo sobre la suite anterior de 86 pruebas; después se eliminaron las pruebas duplicadas (cada módulo se verifica una sola vez por capa) y la medición se repitió con la suite de 63, con el mismo resultado. Los 12 defectos son los inyectados en la maqueta y las pruebas se reforzaron a partir de ellos, por lo que 12 de 12 no es una medida independiente: la suite aún contiene pruebas que solo comprueban que la pantalla cargue (ruta correcta y ausencia de errores), y otros defectos fuera de esta lista podrían no detectarse. Es una medición sobre el prototipo, no sobre el SGSI real.
 
 ## 5. Verificar los tipos (opcional)
 
@@ -154,4 +170,7 @@ El patrón evita que un cambio en una pantalla obligue a modificar muchas prueba
    - No usar `page.goto`, `page.locator` ni rutas escritas a mano en las pruebas: se usan los métodos y propiedades del Page Object (`openModule(url)` navega y verifica que la aplicación cargó).
    - No usar `waitForTimeout`: se espera una condición (`expect(...).toBeVisible()`, `expect.poll(...)`, `waitForLoadState`).
    - Una prueba debe verificar el efecto que anuncia su título (contenido, estado, número de filas), no solo la URL.
+   - Las especificaciones no contienen selectores, rutas, lectura de archivos ni acceso directo a `page`: solo llaman a métodos del Page Object, verifican con `expect` y reciben los datos de `data/` y `helpers/`.
+   - Cada módulo se verifica una sola vez por capa. Si una pantalla tiene contenido propio que comprobar, esa prueba ya implica que cargó y no se agrega otra de "carga"; las pantallas sin contenido propio se recorren con una prueba de carga por módulo, a partir de la lista exportada por su Page Object (por ejemplo `GOVERNANCE_LOAD_MODULES`).
+   - La lógica que no depende del navegador (por ejemplo, que un código TOTP tenga 6 dígitos) se prueba en `tests/unit/`, no en las pruebas de humo.
 5. Si el módulo existe en el prototipo, agregar un defecto asociado en `mock-sgsi/` y comprobarlo con `npm run mock:defects` (sección 4.1).

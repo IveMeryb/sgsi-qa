@@ -1,78 +1,46 @@
 /**
  * @e2e @risk-chain
- * Test End-to-End: cadena completa Asset → Threats → Risks → KPI → Dashboard
+ * Recorridos de extremo a extremo entre módulos relacionados.
  *
- * Verifica que los módulos están interconectados y que navegar entre ellos
- * funciona sin errores de regresión.
+ * Cada recorrido es una sola prueba con pasos: lo que se verifica es la secuencia entre módulos
+ * y que cada etapa muestre datos. El detalle de cada módulo se prueba en las capas de humo y regresión.
  *
- * Rutas verificadas:
- *   /esgsi/asset-inventory/
- *   /esgsi/risk-management/identifying-threats-vulnerabilities/
- *   /esgsi/risk-management/risk-matrix/
- *   /esgsi/context-scope/kpi/
- *   /esgsi/dashboard/
+ *   Cadena de riesgos:  Activos → Amenazas → Matriz de riesgos → Riesgos organizacionales → Plan de tratamiento
+ *   Cadena de KPIs:     KPIs del SGSI → Dashboard
  */
 import { test, expect } from '../../fixtures/auth.fixture';
-import { expectTableHasRows } from '../../helpers/pageHealth';
 
-test.describe('Cadena completa SGSI @e2e @risk-chain', () => {
+test.describe('Recorridos de extremo a extremo @e2e @risk-chain', () => {
 
-  test('1. Inventario de Activos carga con datos existentes', async ({ assetsPage }) => {
-    await assetsPage.goto();
-    await expect(assetsPage.tableRows.first()).toBeVisible({ timeout: 15_000 });
-    const count = await assetsPage.getRowCount();
-    expect(count).toBeGreaterThan(0);
+  test('US-002 · Dado un analista de riesgos, cuando recorre activos, amenazas, matriz, riesgos organizacionales y tratamiento, entonces cada etapa responde con sus datos', { tag: '@US-002' }, async ({ assetsPage, threatsPage, risksPage }) => {
+    await test.step('Inventario de activos con datos', async () => {
+      await assetsPage.goto();
+      await assetsPage.expectTableHasRows();
+    });
+    await test.step('Amenazas y vulnerabilidades', async () => {
+      await threatsPage.openModule(threatsPage.url);
+    });
+    await test.step('Matriz de riesgos con filas', async () => {
+      await risksPage.openModule(risksPage.urls.matrix);
+      await risksPage.expectTableHasRows();
+    });
+    await test.step('Riesgos organizacionales', async () => {
+      await risksPage.openModule(risksPage.urls.organizational);
+    });
+    await test.step('Plan de tratamiento de riesgos', async () => {
+      await risksPage.openModule(risksPage.urls.treatment);
+    });
   });
 
-  test('2. Amenazas y Vulnerabilidades es accesible desde la ruta directa', async ({ threatsPage }) => {
-    await threatsPage.openModule(threatsPage.url);
-  });
-
-  test('3. Matriz de Riesgos es accesible y no genera errores', async ({ risksPage }) => {
-    await risksPage.openModule(risksPage.urls.matrix);
-    await expectTableHasRows(risksPage.page);
-  });
-
-  test('4. Riesgos organizacionales es accesible', async ({ risksPage }) => {
-    await risksPage.openModule(risksPage.urls.organizational);
-  });
-
-  test('5. KPIs del SGSI carga con datos existentes', async ({ kpisPage }) => {
-    await kpisPage.goto();
-    const names = await kpisPage.getKpiNames();
-    expect(names.length).toBeGreaterThan(0);
-  });
-
-  test('6. KPIs tienen al menos una versión publicada', async ({ kpisPage }) => {
-    await kpisPage.goto();
-    await expect(kpisPage.publishedBadge).toBeVisible({ timeout: 10_000 });
-  });
-
-  test('7. Dashboard refleja datos de los módulos (KPIs visibles)', async ({ dashboardPage }) => {
-    await dashboardPage.goto();
-    const kpiTexts = await dashboardPage.getKpiCardTexts();
-    expect(kpiTexts.length).toBeGreaterThan(0);
-  });
-
-  test('8. Navegación completa sin errores de red (cadena de páginas)', async ({ assetsPage, threatsPage, risksPage, kpisPage, dashboardPage }) => {
-    const chain = [
-      assetsPage.url,
-      threatsPage.url,
-      risksPage.urls.matrix,
-      kpisPage.url,
-      dashboardPage.url,
-    ];
-    for (const url of chain) {
-      await assetsPage.openModule(url);
-    }
-  });
-
-  test('9. Plan de tratamiento de riesgos es accesible', async ({ risksPage }) => {
-    await risksPage.openModule(risksPage.urls.treatment);
-  });
-
-  test('10. SoA - Declaración de Aplicabilidad es accesible', async ({ soaPage }) => {
-    await soaPage.openModule(soaPage.urls.applicability);
-    await expect(soaPage.page.locator('table tbody')).toContainText(/A\.\d+\.\d+/);
+  test('US-010 · Dado un administrador, cuando revisa los KPIs publicados y luego el dashboard, entonces el dashboard refleja los KPIs', { tag: '@US-010' }, async ({ kpisPage, dashboardPage }) => {
+    await test.step('KPIs del SGSI con nombre y versión publicada', async () => {
+      await kpisPage.goto();
+      expect((await kpisPage.getKpiNames()).length).toBeGreaterThan(0);
+      await expect(kpisPage.publishedBadge).toBeVisible({ timeout: 10_000 });
+    });
+    await test.step('Dashboard con tarjetas de KPI', async () => {
+      await dashboardPage.goto();
+      expect((await dashboardPage.getKpiCardTexts()).length).toBeGreaterThan(0);
+    });
   });
 });

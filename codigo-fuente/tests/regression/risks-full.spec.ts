@@ -1,85 +1,52 @@
 /**
  * @regression @risks @planning @soa
- * Tests de regresión para los módulos de Gestión de Riesgos completos,
- * Planificación y Recursos del SGSI, y Controles y SoA.
- *
- * Rutas verificadas:
- *   Riesgos:
- *     /esgsi/risk-management/accepted-risks/   — Riesgos aceptados
- *   Planificación y Recursos:
- *     /esgsi/planning-resources/initiative/    — Iniciativas del SGSI
- *     /esgsi/planning-resources/training/      — Capacitaciones
- *     /esgsi/planning-resources/resource-review/ — Revisión de Recursos
- *   Controles y SoA:
- *     /esgsi/soa-controls/risk-control-linkage/ — Vínculo de Controles
+ * Regresión de Gestión de Riesgos, Planificación y Recursos, y Controles y SoA.
+ * Cada módulo se verifica una sola vez: los que tienen contenido propio lo comprueban
+ * (lo que implica que cargaron) y los demás se verifican por carga.
  */
-import { test, expect } from '../../fixtures/auth.fixture';
-import { expectTableHasRows } from '../../helpers/pageHealth';
-import { PLANNING_MODULES } from '../../pages/PlanningPage';
+import { test } from '../../fixtures/auth.fixture';
+import { RISK_LOAD_MODULES } from '../../pages/RisksPage';
+import { PLANNING_LOAD_MODULES } from '../../pages/PlanningPage';
 
-// ── Riesgos Aceptados ──────────────────────────────────────────────────
-test.describe('Riesgos Aceptados @regression @risks', () => {
+// ── Gestión de riesgos ─────────────────────────────────────────────────
+test.describe('US-002 · Evaluar riesgos (RF-002) @regression @risks', { tag: '@US-002' }, () => {
 
-  test('Riesgos aceptados es accesible', async ({ risksPage }) => {
-    await risksPage.openModule(risksPage.urls.accepted);
-  });
+  for (const mod of RISK_LOAD_MODULES) {
+    test(`Dado un analista de riesgos autenticado, cuando abre «${mod.label}», entonces el módulo está disponible`, async ({ risksPage }) => {
+      await risksPage.openModule(mod.url);
+    });
+  }
 
-  test('Riesgos aceptados no redirige a login', async ({ risksPage }) => {
-    await risksPage.open(risksPage.urls.accepted);
-    await expect(risksPage.page).not.toHaveURL(/\/app\//);
-  });
-
-  test('Las 4 sub-secciones de riesgos son accesibles', async ({ risksPage }) => {
-    for (const url of Object.values(risksPage.urls)) {
-      await risksPage.openModule(url);
-    }
+  test('Dado un analista de riesgos autenticado, cuando abre la matriz de riesgos, entonces ve los riesgos evaluados', async ({ risksPage }) => {
+    await risksPage.openModule(risksPage.urls.matrix);
+    await risksPage.expectTableHasRows();
   });
 });
 
 // ── Planificación y Recursos del SGSI ─────────────────────────────────
-test.describe('Planificación y Recursos del SGSI @regression @planning', () => {
+test.describe('US-010 · Suite de regresión: Planificación y Recursos del SGSI @regression @planning', { tag: '@US-010' }, () => {
 
-  for (const mod of PLANNING_MODULES) {
-    test(`"${mod.label}" carga correctamente`, async ({ planningPage }) => {
+  for (const mod of PLANNING_LOAD_MODULES) {
+    test(`Dado un administrador autenticado, cuando abre «${mod.label}», entonces el módulo está disponible`, async ({ planningPage }) => {
       await planningPage.openModule(mod.url);
     });
   }
 
-  test('"Iniciativas del SGSI" muestra contenido real (no error de servidor)', async ({ planningPage }) => {
+  test('Dado un administrador autenticado, cuando abre «Iniciativas del SGSI», entonces ve las iniciativas registradas', async ({ planningPage }) => {
     await planningPage.openModule(planningPage.urls.initiative);
-    // La pantalla debe listar iniciativas, no solo cargar
-    await expectTableHasRows(planningPage.page);
-  });
-
-  test('Las 3 sub-secciones de Planificación son accesibles en secuencia', async ({ planningPage }) => {
-    for (const mod of PLANNING_MODULES) {
-      await planningPage.openModule(mod.url);
-    }
+    await planningPage.expectTableHasRows();
   });
 });
 
 // ── Controles y SoA ────────────────────────────────────────────────────
-test.describe('Controles y SoA @regression @soa', () => {
+test.describe('US-008 · Catálogo de controles del Anexo A (RF-008) @regression @soa', { tag: '@US-008' }, () => {
 
-  test('Declaración de Aplicabilidad (SoA) es accesible', async ({ soaPage }) => {
+  test('Dado un responsable de seguridad autenticado, cuando abre la Declaración de Aplicabilidad, entonces ve el catálogo de controles del Anexo A', async ({ soaPage }) => {
     await soaPage.openModule(soaPage.urls.applicability);
-    // La SoA debe listar controles del Anexo A (códigos del tipo A.5.1)
-    await expectTableHasRows(soaPage.page);
-    await expect(soaPage.page.locator('table tbody')).toContainText(/A\.\d+\.\d+/);
+    await soaPage.expectControlCodesListed();
   });
 
-  test('Vínculo de Controles es accesible', async ({ soaPage }) => {
+  test('Dado un responsable de seguridad autenticado, cuando abre el vínculo entre riesgos y controles, entonces el módulo está disponible', async ({ soaPage }) => {
     await soaPage.openModule(soaPage.urls.riskLinkage);
-  });
-
-  test('Vínculo de Controles no redirige a login', async ({ soaPage }) => {
-    await soaPage.open(soaPage.urls.riskLinkage);
-    await expect(soaPage.page).not.toHaveURL(/\/app\//);
-  });
-
-  test('Ambas sub-secciones SoA se navegan sin errores', async ({ soaPage }) => {
-    for (const url of [soaPage.urls.applicability, soaPage.urls.riskLinkage]) {
-      await soaPage.openModule(url);
-    }
   });
 });
