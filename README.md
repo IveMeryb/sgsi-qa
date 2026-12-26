@@ -32,8 +32,8 @@ Resultado esperado al final de la terminal: `36 passed`. Para regresión y E2E s
 
 ## Documentación
 
-- Manual de usuario: `documentacion/Manual_de_Usuario_EA3.docx`
-- Informe ejecutivo: `documentacion/Informe_Ejecutivo_EA3.docx`
+- Manual de usuario: `documentacion/Manual_de_Usuario_EA3.pdf`
+- Informe ejecutivo: `documentacion/Informe_Ejecutivo_EA3.pdf`
 - Video de la defensa: ver `presentacion/README.md`
 
 ## Estrategia de automatización
